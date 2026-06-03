@@ -606,6 +606,21 @@ class UnsortedSegmentTest(SegmentReductionHelper, parameterized.TestCase):
       ):
         self.evaluate(unsorted)
 
+  def testNumSegmentsOverflow(self):
+    """Regression test: num_segments > 2G must raise InvalidArgumentError.
+
+    Excessively large num_segments values (near INT64_MAX) cause integer
+    overflow in internal size calculations, leading to illegal memory access
+    or process abort. The upper bound of 2^31 prevents this. See #117549.
+    """
+    data = constant_op.constant([1, 2, 3, 4], dtype=dtypes_lib.int32)
+    segment_ids = constant_op.constant([0, 1, 0, 1], dtype=dtypes_lib.int64)
+    # Just above the 2G limit (2^31 + 1).
+    num_segments = constant_op.constant((1 << 31) + 1, dtype=dtypes_lib.int64)
+    with self.assertRaisesRegex(errors_impl.InvalidArgumentError,
+                                "is too large"):
+      self.evaluate(math_ops.unsorted_segment_sum(
+          data=data, segment_ids=segment_ids, num_segments=num_segments))
 
 class SparseSegmentReductionHelper(SegmentReductionHelper):
 
