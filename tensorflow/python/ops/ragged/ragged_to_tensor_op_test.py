@@ -29,6 +29,7 @@ from tensorflow.python.framework import tensor as tensor_lib
 from tensorflow.python.framework import tensor_shape
 from tensorflow.python.framework import test_util
 from tensorflow.python.ops import array_ops
+from tensorflow.python.ops import gen_ragged_conversion_ops
 from tensorflow.python.ops import gradients_impl
 from tensorflow.python.ops.ragged import ragged_factory_ops
 from tensorflow.python.ops.ragged import ragged_tensor
@@ -398,6 +399,22 @@ class RaggedTensorToTensorOpTest(test_util.TensorFlowTestCase,
     with self.assertRaisesRegex(error_type, error):
       self.evaluate(
           rt_placeholder.to_tensor(default_value=default, shape=shape))
+
+  def testValuesShorterThanRowPartition(self):
+    # Regression test for a source-side out-of-bounds read: the row partition
+    # (value_rowids) implies more value rows than `values` actually contains.
+    # This previously over-read `values`, disclosing adjacent heap memory in the
+    # dense output; it must now raise InvalidArgumentError instead.
+    with self.assertRaisesRegex(
+        errors.InvalidArgumentError,
+        'requires reading more rows from `values` than it contains'):
+      self.evaluate(
+          gen_ragged_conversion_ops.ragged_tensor_to_tensor(
+              shape=[1, 256],
+              values=[42.0],  # only one value present
+              default_value=0.0,
+              row_partition_tensors=[1, [0] * 256],  # but value_rowids claims 256
+              row_partition_types=['FIRST_DIM_SIZE', 'VALUE_ROWIDS']))
 
   def test_shape_limit_shape_is_tensor(self):
     input_data = ragged_factory_ops.constant([[0, 1, 2, 3], [], [4], []])
