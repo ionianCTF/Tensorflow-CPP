@@ -7,8 +7,8 @@ load("//third_party/triton:oss_only/series.bzl", "oss_only_patch_list")
 def repo():
     """Imports Triton."""
 
-    TRITON_COMMIT = "feb6c04abe15e74faa23f0935ae74c0a38c5e37f"
-    TRITON_SHA256 = "faa578064028ac67e95eb94e20b5d1be666bae472ee4e2a5d5be8f8e51ef8818"
+    TRITON_COMMIT = "192cdbe70c5a6b4c8724cac4bd83fc45b0f406ee"
+    TRITON_SHA256 = "aecfec945da46cc5c229c185df21c7fe05b86eaf0ffe48cd597d23ca3740fe06"
     tf_http_archive(
         name = "triton",
         sha256 = TRITON_SHA256,

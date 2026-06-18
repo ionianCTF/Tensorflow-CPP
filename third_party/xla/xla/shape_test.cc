@@ -1,4 +1,4 @@
-/* Copyright 2017 The OpenXLA Authors.
+g/* Copyright 2017 The OpenXLA Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -349,6 +349,11 @@ TEST_F(ShapeTest, SupportsAbslHash) {
   EXPECT_TRUE(absl::VerifyTypeImplementsAbslHashCorrectly(
       {opaque_, token_, scalar_, scalar_with_tile_, matrix_, matrix2_,
        matrix_buffer_, tuple_, nested_tuple_, dynamic_matrix_}));
+}
+
+TEST(Shape, ClearBuffer) {
+  Shape shape(BUFFER);
+  shape.Clear();
 }
 
 //===----------------------------------------------------------------------===//

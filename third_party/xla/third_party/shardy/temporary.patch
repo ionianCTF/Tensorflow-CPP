@@ -1,227 +1,359 @@
-diff --git a/shardy/dialect/sdy/transforms/import/lift_inlined_meshes.cc b/shardy/dialect/sdy/transforms/import/lift_inlined_meshes.cc
-index 7c46ca9d..2722b45d 100644
---- a/shardy/dialect/sdy/transforms/import/lift_inlined_meshes.cc
-+++ b/shardy/dialect/sdy/transforms/import/lift_inlined_meshes.cc
-@@ -26,7 +26,6 @@ limitations under the License.
- #include "mlir/IR/Builders.h"
- #include "mlir/IR/BuiltinAttributes.h"
- #include "mlir/IR/BuiltinOps.h"
--#include "mlir/IR/MLIRContext.h"
- #include "mlir/IR/SymbolTable.h"
- #include "mlir/Support/LLVM.h"
- #include "shardy/dialect/sdy/ir/constants.h"
-@@ -73,35 +72,6 @@ MeshOp createNewMeshOp(Location loc, mlir::stablehlo::MeshAttr mesh,
-   return createMesh("mesh", sdyMeshAttr);
- }
- 
--DictionaryAttr getStablehloMeshAttrAsDict(MeshAttr sdyMeshAttr) {
--  MLIRContext* ctx = sdyMeshAttr.getContext();
--  Builder builder(ctx);
--
--  SmallVector<Attribute> axesAttrs;
--  for (MeshAxisAttr axisAttr : sdyMeshAttr.getAxes()) {
--    NamedAttribute nameAttr =
--        builder.getNamedAttr("name", builder.getStringAttr(axisAttr.getName()));
--    NamedAttribute sizeAttr = builder.getNamedAttr(
--        "size", builder.getI64IntegerAttr(axisAttr.getSize()));
--    axesAttrs.push_back(builder.getDictionaryAttr({nameAttr, sizeAttr}));
--  }
--  ArrayAttr axesArrayAttr = builder.getArrayAttr(axesAttrs);
--
--  SmallVector<NamedAttribute> dictFields;
--  dictFields.push_back(builder.getNamedAttr("axes", axesArrayAttr));
--
--  if (!sdyMeshAttr.getDeviceIds().empty()) {
--    auto type = RankedTensorType::get(
--        {static_cast<int64_t>(sdyMeshAttr.getDeviceIds().size())},
--        builder.getI64Type());
--    auto deviceIds =
--        DenseIntElementsAttr::get(type, sdyMeshAttr.getDeviceIds());
--    dictFields.push_back(builder.getNamedAttr("device_ids", deviceIds));
--  }
--
--  return builder.getDictionaryAttr(dictFields);
--}
--
- TensorShardingAttr replaceMesh(TensorShardingAttr sharding,
-                                StringAttr meshName) {
-   return TensorShardingAttr::get(
-@@ -226,14 +196,6 @@ struct LiftInlinedMeshesPass
-     moduleOp.walk([&](stablehlo::CollectiveBroadcastOp op) {
-       processMeshInReplicaGroups(op);
-     });
--
--    // Attach discardable `stablehlo.mesh` attributes to all named meshes.
--    for (auto meshOp : llvm::make_early_inc_range(moduleOp.getOps<MeshOp>())) {
--      if (!meshOp->hasAttr("stablehlo.mesh")) {
--        meshOp->setAttr("stablehlo.mesh",
--                        getStablehloMeshAttrAsDict(meshOp.getMesh()));
--      }
--    }
-   }
- };
- 
-diff --git a/shardy/dialect/sdy/transforms/import/test/lift_inlined_meshes.mlir b/shardy/dialect/sdy/transforms/import/test/lift_inlined_meshes.mlir
-index f45829cd..de18acb6 100644
---- a/shardy/dialect/sdy/transforms/import/test/lift_inlined_meshes.mlir
-+++ b/shardy/dialect/sdy/transforms/import/test/lift_inlined_meshes.mlir
-@@ -256,17 +256,3 @@ func.func private @foo(%arg0: tensor<8x8xf32> {sdy.sharding = #sdy.sharding<@mes
-   %0 = stablehlo.negate %arg0 {sdy.sharding = #sdy.sharding_per_value<[<@mesh, [{"x"}, {}]>]>} : tensor<8x8xf32>
-   return %0 : tensor<8x8xf32>
- }
--
--// -----
--
--// CHECK: sdy.mesh @mesh = <["a"=4]> {stablehlo.mesh = {axes = [{name = "a", size = 4 : i64}]}}
--sdy.mesh @mesh = <["a"=4]>
--
--// CHECK: sdy.mesh @mesh_0 = <["b"=2]> {stablehlo.mesh = {axes = [{name = "b", size = 2 : i64}]}}
--
--// CHECK-LABEL: func @tagged_stablehlo_mesh_attribute
--func.func @tagged_stablehlo_mesh_attribute(%arg0: tensor<4x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"a"}, {}]>}, %arg1: tensor<4x4xf32>) -> tensor<4x4xf32> {
--  // CHECK-NEXT: stablehlo.add %arg0, %arg1 {sdy.sharding = #sdy.sharding_per_value<[<@mesh_0, [{"b"}, {}]>]>}
--  %0 = stablehlo.add %arg0, %arg1 {sdy.sharding = #sdy.sharding_per_value<[<mesh<["b"=2]>, [{"b"}, {}]>]>} : tensor<4x4xf32>
--  return %0 : tensor<4x4xf32>
--}
-diff --git a/shardy/dialect/sdy/transforms/propagation/test/propagation_pipeline.mlir b/shardy/dialect/sdy/transforms/propagation/test/propagation_pipeline.mlir
-index f021e075..a80a25a3 100644
---- a/shardy/dialect/sdy/transforms/propagation/test/propagation_pipeline.mlir
-+++ b/shardy/dialect/sdy/transforms/propagation/test/propagation_pipeline.mlir
-@@ -1,4 +1,4 @@
--// RUN: sdy_opt %s -split-input-file -sdy-propagation-pipeline | FileCheck %s
-+// RUN: sdy_opt %s -split-input-file -sdy-propagation-pipeline 2>&1 | FileCheck %s
- 
- sdy.mesh @mesh = <["a"=2, "b"=2, "c"=2]>
- 
 diff --git a/third_party/llvm/workspace.bzl b/third_party/llvm/workspace.bzl
-index bf16ff8f..de600e09 100644
+index a39e1cb3..97df5303 100644
 --- a/third_party/llvm/workspace.bzl
 +++ b/third_party/llvm/workspace.bzl
 @@ -4,8 +4,8 @@ load("//third_party:repo.bzl", "tf_http_archive")
  
  def repo(name):
      """Imports LLVM."""
--    LLVM_COMMIT = "0e6d57648584c3895abd3021fb8fa2a767146d5a"
--    LLVM_SHA256 = "bbd2acb1760bb6a3566a0ffa272f0828c4f2d8233be1759741023abb73910c44"
-+    LLVM_COMMIT = "87d42c13cd6b119240781f31e5869981d500a186"
-+    LLVM_SHA256 = "66b7f645a9a67d6692c5bea033a536972fcd2e80aa31408d579aae5811521869"
+-    LLVM_COMMIT = "c9b25a6437fd97fdb1e55ab6661c0cccce98913e"
+-    LLVM_SHA256 = "35e09b4ef0146ec2f866cb15759b69019486a2b0e5e3f4b17c310824c054b0f6"
++    LLVM_COMMIT = "ad9ecc4739d136ac6818d6d439751556402b5134"
++    LLVM_SHA256 = "02ee88504baed12a5995e9bd2b051ed31a8048f59ee53637d27503e026f3953d"
  
      tf_http_archive(
          name = name,
 diff --git a/third_party/stablehlo/temporary.patch b/third_party/stablehlo/temporary.patch
-index 6c4788de..98e44999 100644
+index db864feb..2eef2320 100644
 --- a/third_party/stablehlo/temporary.patch
 +++ b/third_party/stablehlo/temporary.patch
-@@ -565,112 +565,6 @@ diff --ruN a/stablehlo/stablehlo/reference/Tensor.cpp b/stablehlo/stablehlo/refe
-              return std::complex<double>(value.real().convertToDouble(),
-                                          value.imag().convertToDouble());
-            });
--diff --ruN a/stablehlo/stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir b/stablehlo/stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir
----- stablehlo/stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir
--+++ stablehlo/stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir
--@@ -1,4 +1,4 @@
---// RUN: stablehlo-opt %s -stablehlo-compatibility-expander="target=1.14.0" | FileCheck %s
--+// RUN: stablehlo-opt %s -stablehlo-compatibility-expander="target=1.14.0" -allow-unregistered-dialect | FileCheck %s
-- 
-- module {
-- 
--@@ -40,4 +40,48 @@
-- 
--     return %0 : tensor<4xf32>
--   }
--+  "sdy.mesh"() {sym_name = "sdy_mesh", stablehlo.mesh = {axes = [{name = "x", size = 2 : i64}, {name = "y", size = 2 : i64}]}} : () -> ()
--+
--+  // CHECK-LABEL: @all_reduce_sdy_mesh
--+  func.func @all_reduce_sdy_mesh(%arg0: tensor<4xf32>) -> tensor<4xf32> {
--+    // CHECK: replica_groups = dense<{{\[\[}}0, 2], [1, 3]]> : tensor<2x2xi64>
--+    %0 = "stablehlo.all_reduce"(%arg0) ({
--+    ^bb0(%arg1: tensor<f32>, %arg2: tensor<f32>):
--+      %1 = "stablehlo.add"(%arg1, %arg2) : (tensor<f32>, tensor<f32>) -> tensor<f32>
--+      "stablehlo.return"(%1) : (tensor<f32>) -> ()
--+    }) {
--+      replica_groups = #stablehlo.replica_group_mesh_axes<mesh = @sdy_mesh, axes = [#stablehlo.axis_ref<name = "x">]>
--+    } : (tensor<4xf32>) -> tensor<4xf32>
--+    return %0 : tensor<4xf32>
--+  }
--+
--+  "sdy.mesh"() {sym_name = "sdy_mesh_dev", stablehlo.mesh = {axes = [{name = "x", size = 2 : i64}, {name = "y", size = 2 : i64}], device_ids = dense<[0, 2, 1, 3]> : tensor<4xi64>}} : () -> ()
--+
--+  // CHECK-LABEL: @all_reduce_sdy_mesh_dev
--+  func.func @all_reduce_sdy_mesh_dev(%arg0: tensor<4xf32>) -> tensor<4xf32> {
--+    // CHECK: replica_groups = dense<{{\[\[}}0, 1], [2, 3]]> : tensor<2x2xi64>
--+    %0 = "stablehlo.all_reduce"(%arg0) ({
--+    ^bb0(%arg1: tensor<f32>, %arg2: tensor<f32>):
--+      %1 = "stablehlo.add"(%arg1, %arg2) : (tensor<f32>, tensor<f32>) -> tensor<f32>
--+      "stablehlo.return"(%1) : (tensor<f32>) -> ()
--+    }) {
--+      replica_groups = #stablehlo.replica_group_mesh_axes<mesh = @sdy_mesh_dev, axes = [#stablehlo.axis_ref<name = "x">]>
--+    } : (tensor<4xf32>) -> tensor<4xf32>
--+    return %0 : tensor<4xf32>
--+  }
--+
--+  "sdy.mesh"() {sym_name = "sdy_mesh_max", stablehlo.mesh = {axes = [], device_ids = dense<0> : tensor<1xi64>}} : () -> ()
--+
--+  // CHECK-LABEL: @all_reduce_sdy_mesh_max
--+  func.func @all_reduce_sdy_mesh_max(%arg0: tensor<4xf32>) -> tensor<4xf32> {
--+    // CHECK: replica_groups = dense<0> : tensor<1x1xi64>
--+    %0 = "stablehlo.all_reduce"(%arg0) ({
--+    ^bb0(%arg1: tensor<f32>, %arg2: tensor<f32>):
--+      %1 = "stablehlo.add"(%arg1, %arg2) : (tensor<f32>, tensor<f32>) -> tensor<f32>
--+      "stablehlo.return"(%1) : (tensor<f32>) -> ()
--+    }) {
--+      replica_groups = #stablehlo.replica_group_mesh_axes<mesh = @sdy_mesh_max, axes = []>
--+    } : (tensor<4xf32>) -> tensor<4xf32>
--+    return %0 : tensor<4xf32>
--+  }
-- }
--diff --ruN a/stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp b/stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp
----- stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp
--+++ stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp
--@@ -311,6 +311,31 @@
--   }
-- };
-- 
--+stablehlo::MeshAttr resolveMeshAttrFromDict(DictionaryAttr dictAttr) {
--+  MLIRContext* ctx = dictAttr.getContext();
--+
--+  // Extract axes
--+  auto axesAttr = dictAttr.getAs<ArrayAttr>("axes");
--+  if (!axesAttr) return {};
--+
--+  SmallVector<stablehlo::MeshAxisAttr> axes;
--+  for (Attribute attr : axesAttr) {
--+    auto axisDict = dyn_cast<DictionaryAttr>(attr);
--+    if (!axisDict) return {};
--+    auto nameAttr = axisDict.getAs<StringAttr>("name");
--+    auto sizeAttr = axisDict.getAs<IntegerAttr>("size");
--+    if (!nameAttr || !sizeAttr) return {};
--+    axes.push_back(stablehlo::MeshAxisAttr::get(ctx, nameAttr.getValue(),
--+                                                sizeAttr.getInt()));
--+  }
--+
--+  // Extract device_ids
--+  DenseIntElementsAttr deviceIds =
--+      dictAttr.getAs<DenseIntElementsAttr>("device_ids");
--+
--+  return stablehlo::MeshAttr::get(ctx, axes, deviceIds);
+@@ -2167,7 +2167,7 @@ diff --ruN a/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir b/st
+  // CHECK-LABEL:   func.func @ragged_dot_mode_3(
+  // CHECK-SAME:      %[[ARG0:.*]]: tensor<2x3x5xf32>,
+  // CHECK-SAME:      %[[ARG1:.*]]: tensor<2x5x7xf32>,
+-@@ -5234,37 +5307,30 @@
++@@ -5234,37 +5307,37 @@
+  // -----
+  
+  // CHECK-LABEL:   func.func @scan(
+@@ -2208,71 +2208,41 @@ diff --ruN a/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir b/st
+ +// CHECK:           %[[CONVERT_0:.*]] = stablehlo.convert %[[GET_DIMENSION_SIZE_0]] : (tensor<i32>) -> tensor<i64>
+ +// CHECK:           %[[CONSTANT_0:.*]] = stablehlo.constant dense<0> : tensor<i64>
+ +// CHECK:           %[[CONSTANT_1:.*]] = stablehlo.constant dense<0> : tensor<i32>
+-+// CHECK:           %[[BROADCAST_IN_DIM_0:.*]] = stablehlo.broadcast_in_dim %[[CONSTANT_1]], dims = [] : (tensor<i32>) -> tensor<2xi32>
+-+// CHECK:           %[[WHILE_0:.*]]:3 = stablehlo.while(%[[VAL_0:.*]] = %[[CONSTANT_0]], %[[VAL_1:.*]] = %[[ARG1]], %[[VAL_2:.*]] = %[[BROADCAST_IN_DIM_0]]) : tensor<i64>, tensor<i32>, tensor<2xi32>
+++// CHECK:           %[[BROADCAST_0:.*]] = stablehlo.broadcast %[[CONSTANT_1]], sizes = [2] : (tensor<i32>) -> tensor<2xi32>
+++// CHECK:           %[[WHILE_0:.*]]:3 = stablehlo.while(%[[VAL_0:.*]] = %[[CONSTANT_0]], %[[VAL_1:.*]] = %[[ARG1]], %[[VAL_2:.*]] = %[[BROADCAST_0]]) : tensor<i64>, tensor<i32>, tensor<2xi32>
+ +// CHECK:           cond {
+ +// CHECK:             %[[COMPARE_0:.*]] = stablehlo.compare LT, %[[VAL_0]], %[[CONVERT_0]] : (tensor<i64>, tensor<i64>) -> tensor<i1>
+ +// CHECK:             stablehlo.return %[[COMPARE_0]] : tensor<i1>
+ +// CHECK:           } do {
+ +// CHECK:             %[[CONSTANT_2:.*]] = stablehlo.constant dense<0> : tensor<i64>
+-+// CHECK:             %[[DYNAMIC_SLICE_0:.*]] = stablehlo.dynamic_slice %[[ARG0]], %[[VAL_0]], sizes = [1] : (tensor<2xi32>, tensor<i64>) -> tensor<1xi32>
+-+// CHECK:             %[[RESHAPE_0:.*]] = stablehlo.reshape %[[DYNAMIC_SLICE_0]] : (tensor<1xi32>) -> tensor<i32>
+-+// CHECK:             %[[ADD_0:.*]] = stablehlo.add %[[RESHAPE_0]], %[[VAL_1]] : tensor<i32>
+-+// CHECK:             %[[RESHAPE_1:.*]] = stablehlo.reshape %[[ADD_0]] : (tensor<i32>) -> tensor<1xi32>
+-+// CHECK:             %[[CONSTANT_3:.*]] = stablehlo.constant dense<0> : tensor<i64>
+-+// CHECK:             %[[DYNAMIC_UPDATE_SLICE_0:.*]] = stablehlo.dynamic_update_slice %[[VAL_2]], %[[RESHAPE_1]], %[[VAL_0]] : (tensor<2xi32>, tensor<1xi32>, tensor<i64>) -> tensor<2xi32>
+-+// CHECK:             %[[CONSTANT_4:.*]] = stablehlo.constant dense<1> : tensor<i64>
+-+// CHECK:             %[[ADD_1:.*]] = stablehlo.add %[[VAL_0]], %[[CONSTANT_4]] : tensor<i64>
+-+// CHECK:             stablehlo.return %[[ADD_1]], %[[ADD_0]], %[[DYNAMIC_UPDATE_SLICE_0]] : tensor<i64>, tensor<i32>, tensor<2xi32>
+++// CHECK:             %[[RESHAPE_0:.*]] = stablehlo.reshape %[[VAL_0]] : (tensor<i64>) -> tensor<1xi64>
+++// CHECK:             %[[CONCATENATE_0:.*]] = stablehlo.concatenate %[[RESHAPE_0]], dim = 0 : (tensor<1xi64>) -> tensor<1xi64>
+++// CHECK:             %[[CONSTANT_3:.*]] = stablehlo.constant dense<1> : tensor<i64>
+++// CHECK:             %[[ADD_0:.*]] = stablehlo.add %[[VAL_0]], %[[CONSTANT_3]] : tensor<i64>
+++// CHECK:             %[[RESHAPE_1:.*]] = stablehlo.reshape %[[ADD_0]] : (tensor<i64>) -> tensor<1xi64>
+++// CHECK:             %[[CONCATENATE_1:.*]] = stablehlo.concatenate %[[RESHAPE_1]], dim = 0 : (tensor<1xi64>) -> tensor<1xi64>
+++// CHECK:             %[[CONSTANT_4:.*]] = stablehlo.constant dense<1> : tensor<1xi64>
+++// CHECK:             %[[REAL_DYNAMIC_SLICE_0:.*]] = stablehlo.real_dynamic_slice %[[ARG0]], %[[CONCATENATE_0]], %[[CONCATENATE_1]], %[[CONSTANT_4]] : (tensor<2xi32>, tensor<1xi64>, tensor<1xi64>, tensor<1xi64>) -> tensor<1xi32>
+++// CHECK:             %[[RESHAPE_2:.*]] = stablehlo.reshape %[[REAL_DYNAMIC_SLICE_0]] : (tensor<1xi32>) -> tensor<i32>
+++// CHECK:             %[[ADD_1:.*]] = stablehlo.add %[[RESHAPE_2]], %[[VAL_1]] : tensor<i32>
+++// CHECK:             %[[RESHAPE_3:.*]] = stablehlo.reshape %[[ADD_1]] : (tensor<i32>) -> tensor<1xi32>
+++// CHECK:             %[[CONSTANT_5:.*]] = stablehlo.constant dense<0> : tensor<i64>
+++// CHECK:             %[[DYNAMIC_UPDATE_SLICE_0:.*]] = stablehlo.dynamic_update_slice %[[VAL_2]], %[[RESHAPE_3]], %[[VAL_0]] : (tensor<2xi32>, tensor<1xi32>, tensor<i64>) -> tensor<2xi32>
+++// CHECK:             %[[CONSTANT_6:.*]] = stablehlo.constant dense<1> : tensor<i64>
+++// CHECK:             %[[ADD_2:.*]] = stablehlo.add %[[VAL_0]], %[[CONSTANT_6]] : tensor<i64>
+++// CHECK:             stablehlo.return %[[ADD_2]], %[[ADD_1]], %[[DYNAMIC_UPDATE_SLICE_0]] : tensor<i64>, tensor<i32>, tensor<2xi32>
+ +// CHECK:           }
+ +// CHECK:           return %[[WHILE_0]]#2, %[[WHILE_0]]#1 : tensor<2xi32>, tensor<i32>
+  // CHECK:         }
+  func.func @scan(%arg0: tensor<2xi32>, %arg1: tensor<i32>) -> (tensor<2xi32>, tensor<i32>) {
+    %0:2 = chlo.scan(%arg0) inits(%arg1) dimension=0 {
+-@@ -5274,3 +5340,201 @@
++@@ -5274,3 +5347,164 @@
+    } : (tensor<2xi32>, tensor<i32>) -> (tensor<2xi32>, tensor<i32>)
+    func.return %0#0, %0#1 : tensor<2xi32>, tensor<i32>
+  }
+ +
+ +// -----
+ +
+-+// CHECK-LABEL:   func.func @scan_complex(
+-+// CHECK-SAME:      %[[ARG0:.*]]: tensor<2xcomplex<f32>>,
+-+// CHECK-SAME:      %[[ARG1:.*]]: tensor<complex<f32>>) -> (tensor<2xcomplex<f32>>, tensor<complex<f32>>) {
+-+// CHECK:           %[[GET_DIMENSION_SIZE_0:.*]] = stablehlo.get_dimension_size %[[ARG0]], dim = 0 : (tensor<2xcomplex<f32>>) -> tensor<i32>
+-+// CHECK:           %[[CONVERT_0:.*]] = stablehlo.convert %[[GET_DIMENSION_SIZE_0]] : (tensor<i32>) -> tensor<i64>
+-+// CHECK:           %[[CONSTANT_0:.*]] = stablehlo.constant dense<0> : tensor<i64>
+-+// CHECK:           %[[CONSTANT_1:.*]] = stablehlo.constant dense<(0.000000e+00,0.000000e+00)> : tensor<complex<f32>>
+-+// CHECK:           %[[BROADCAST_IN_DIM_0:.*]] = stablehlo.broadcast_in_dim %[[CONSTANT_1]], dims = [] : (tensor<complex<f32>>) -> tensor<2xcomplex<f32>>
+-+// CHECK:           %[[WHILE_0:.*]]:3 = stablehlo.while(%[[VAL_0:.*]] = %[[CONSTANT_0]], %[[VAL_1:.*]] = %[[ARG1]], %[[VAL_2:.*]] = %[[BROADCAST_IN_DIM_0]]) : tensor<i64>, tensor<complex<f32>>, tensor<2xcomplex<f32>>
+-+// CHECK:           cond {
+-+// CHECK:             %[[COMPARE_0:.*]] = stablehlo.compare LT, %[[VAL_0]], %[[CONVERT_0]] : (tensor<i64>, tensor<i64>) -> tensor<i1>
+-+// CHECK:             stablehlo.return %[[COMPARE_0]] : tensor<i1>
+-+// CHECK:           } do {
+-+// CHECK:             %[[CONSTANT_2:.*]] = stablehlo.constant dense<0> : tensor<i64>
+-+// CHECK:             %[[DYNAMIC_SLICE_0:.*]] = stablehlo.dynamic_slice %[[ARG0]], %[[VAL_0]], sizes = [1] : (tensor<2xcomplex<f32>>, tensor<i64>) -> tensor<1xcomplex<f32>>
+-+// CHECK:             %[[RESHAPE_0:.*]] = stablehlo.reshape %[[DYNAMIC_SLICE_0]] : (tensor<1xcomplex<f32>>) -> tensor<complex<f32>>
+-+// CHECK:             %[[ADD_0:.*]] = stablehlo.add %[[RESHAPE_0]], %[[VAL_1]] : tensor<complex<f32>>
+-+// CHECK:             %[[RESHAPE_1:.*]] = stablehlo.reshape %[[ADD_0]] : (tensor<complex<f32>>) -> tensor<1xcomplex<f32>>
+-+// CHECK:             %[[CONSTANT_3:.*]] = stablehlo.constant dense<0> : tensor<i64>
+-+// CHECK:             %[[DYNAMIC_UPDATE_SLICE_0:.*]] = stablehlo.dynamic_update_slice %[[VAL_2]], %[[RESHAPE_1]], %[[VAL_0]] : (tensor<2xcomplex<f32>>, tensor<1xcomplex<f32>>, tensor<i64>) -> tensor<2xcomplex<f32>>
+-+// CHECK:             %[[CONSTANT_4:.*]] = stablehlo.constant dense<1> : tensor<i64>
+-+// CHECK:             %[[ADD_1:.*]] = stablehlo.add %[[VAL_0]], %[[CONSTANT_4]] : tensor<i64>
+-+// CHECK:             stablehlo.return %[[ADD_1]], %[[ADD_0]], %[[DYNAMIC_UPDATE_SLICE_0]] : tensor<i64>, tensor<complex<f32>>, tensor<2xcomplex<f32>>
+-+// CHECK:           }
+-+// CHECK:           return %[[WHILE_0]]#2, %[[WHILE_0]]#1 : tensor<2xcomplex<f32>>, tensor<complex<f32>>
+-+// CHECK:         }
+-+func.func @scan_complex(%arg0: tensor<2xcomplex<f32>>, %arg1: tensor<complex<f32>>) -> (tensor<2xcomplex<f32>>, tensor<complex<f32>>) {
+-+  %0:2 = chlo.scan(%arg0) inits(%arg1) dimension=0 {
+-+  ^bb0(%scan_arg0: tensor<complex<f32>>, %scan_arg1: tensor<complex<f32>>):
+-+    %1 = stablehlo.add %scan_arg0, %scan_arg1 : tensor<complex<f32>>
+-+    stablehlo.return %1, %1 : tensor<complex<f32>>, tensor<complex<f32>>
+-+  } : (tensor<2xcomplex<f32>>, tensor<complex<f32>>) -> (tensor<2xcomplex<f32>>, tensor<complex<f32>>)
+-+  func.return %0#0, %0#1 : tensor<2xcomplex<f32>>, tensor<complex<f32>>
 -+}
 -+
-- // ReplicaGroupMeshAxesExpander handles the conversion of
-- // #stablehlo.replica_group_mesh_axes to a dense I64ElementsAttr for target
-- // versions that do not support it.
--@@ -341,6 +366,12 @@
--             symbolOp->getAttrOfType<stablehlo::MeshAttr>("stablehlo.mesh");
--       }
--       if (!meshAttr) {
--+        if (auto dictAttr =
--+                symbolOp->getAttrOfType<DictionaryAttr>("stablehlo.mesh")) {
--+          meshAttr = resolveMeshAttrFromDict(dictAttr);
--+        }
+-+// -----
+-+
+ +// CHECK-LABEL:   func.func @mulhi_i32(
+ +// CHECK-SAME:      %[[ARG0:.*]]: tensor<4xi32>,
+ +// CHECK-SAME:      %[[ARG1:.*]]: tensor<4xi32>) -> tensor<4xi32> {
+@@ -2526,74 +2496,6 @@ diff --ruN a/stablehlo/stablehlo/tests/interpret/chlo/mulhi.mlir b/stablehlo/sta
+ +  check.expect_eq_const %result, dense<[15, 1]> : tensor<2xui64>
+ +  func.return
+ +}
+-diff --ruN a/stablehlo/stablehlo/tests/interpret/chlo/scan.mlir b/stablehlo/stablehlo/tests/interpret/chlo/scan.mlir
+---- stablehlo/stablehlo/tests/interpret/chlo/scan.mlir
+-+++ stablehlo/stablehlo/tests/interpret/chlo/scan.mlir
+-@@ -0,0 +1,64 @@
+-+// RUN: stablehlo-opt --chlo-legalize-to-stablehlo --split-input-file %s > %t.mlir
+-+// RUN: stablehlo-translate --interpret --split-input-file %t.mlir
+-+
+-+// Cumulative sum via chlo.scan, validated through the chlo-to-stablehlo
+-+// decomposition and the reference interpreter. %0#0 is the per-position
+-+// inclusive prefix sum; %0#1 is the final carry.
+-+func.func @scan_cumsum_1d() {
+-+  %input = stablehlo.constant dense<[1, 2, 3, 4]> : tensor<4xi32>
+-+  %init = stablehlo.constant dense<0> : tensor<i32>
+-+  %0:2 = chlo.scan(%input) inits(%init) dimension=0 {
+-+  ^bb0(%scan_arg0: tensor<i32>, %scan_arg1: tensor<i32>):
+-+    %1 = stablehlo.add %scan_arg0, %scan_arg1 : tensor<i32>
+-+    stablehlo.return %1, %1 : tensor<i32>, tensor<i32>
+-+  } : (tensor<4xi32>, tensor<i32>) -> (tensor<4xi32>, tensor<i32>)
+-+  check.expect_eq_const %0#0, dense<[1, 3, 6, 10]> : tensor<4xi32>
+-+  check.expect_eq_const %0#1, dense<10> : tensor<i32>
+-+  func.return
+-+}
+-+
+-+// -----
+-+
+-+// Cumulative sum along a non-zero scan dimension. The carry is rank-reduced
+-+// (the scan dimension is erased), so the init is a tensor<2xi32>.
+-+func.func @scan_cumsum_dim1() {
+-+  %input = stablehlo.constant dense<[[1, 2, 3], [4, 5, 6]]> : tensor<2x3xi32>
+-+  %init = stablehlo.constant dense<0> : tensor<2xi32>
+-+  %0:2 = chlo.scan(%input) inits(%init) dimension=1 {
+-+  ^bb0(%scan_arg0: tensor<2xi32>, %scan_arg1: tensor<2xi32>):
+-+    %1 = stablehlo.add %scan_arg0, %scan_arg1 : tensor<2xi32>
+-+    stablehlo.return %1, %1 : tensor<2xi32>, tensor<2xi32>
+-+  } : (tensor<2x3xi32>, tensor<2xi32>) -> (tensor<2x3xi32>, tensor<2xi32>)
+-+  check.expect_eq_const %0#0, dense<[[1, 3, 6], [4, 9, 15]]> : tensor<2x3xi32>
+-+  check.expect_eq_const %0#1, dense<[6, 15]> : tensor<2xi32>
+-+  func.return
+-+}
+-+
+-+// -----
+-+
+-+// Cumulative max with argmax indices: the multi-input, multi-carry pattern
+-+// TorchTPU's cummax/cummin lower to. An iota is fed in as a second input to
+-+// supply each element's position; on ties the highest index is kept.
+-+func.func @scan_cummax() {
+-+  %input = stablehlo.constant dense<[3, 1, 4, 1, 5]> : tensor<5xi32>
+-+  %iota = stablehlo.constant dense<[0, 1, 2, 3, 4]> : tensor<5xi32>
+-+  %val_init = stablehlo.constant dense<-2147483648> : tensor<i32>
+-+  %idx_init = stablehlo.constant dense<0> : tensor<i32>
+-+  %0:4 = chlo.scan(%input, %iota) inits(%val_init, %idx_init) dimension=0 {
+-+  ^bb0(%cur_val: tensor<i32>, %cur_idx: tensor<i32>, %run_val: tensor<i32>, %run_idx: tensor<i32>):
+-+    %new_val = stablehlo.maximum %run_val, %cur_val : tensor<i32>
+-+    %gt = stablehlo.compare GT, %run_val, %cur_val : (tensor<i32>, tensor<i32>) -> tensor<i1>
+-+    %eq = stablehlo.compare EQ, %run_val, %cur_val : (tensor<i32>, tensor<i32>) -> tensor<i1>
+-+    %max_idx = stablehlo.maximum %run_idx, %cur_idx : tensor<i32>
+-+    %tie_or_less = stablehlo.select %eq, %max_idx, %cur_idx : tensor<i1>, tensor<i32>
+-+    %new_idx = stablehlo.select %gt, %run_idx, %tie_or_less : tensor<i1>, tensor<i32>
+-+    stablehlo.return %new_val, %new_idx, %new_val, %new_idx
+-+        : tensor<i32>, tensor<i32>, tensor<i32>, tensor<i32>
+-+  } : (tensor<5xi32>, tensor<5xi32>, tensor<i32>, tensor<i32>)
+-+      -> (tensor<5xi32>, tensor<5xi32>, tensor<i32>, tensor<i32>)
+-+  check.expect_eq_const %0#0, dense<[3, 3, 4, 4, 5]> : tensor<5xi32>
+-+  check.expect_eq_const %0#1, dense<[0, 0, 2, 2, 4]> : tensor<5xi32>
+-+  check.expect_eq_const %0#2, dense<5> : tensor<i32>
+-+  check.expect_eq_const %0#3, dense<4> : tensor<i32>
+-+  func.return
+-+}
+ diff --ruN a/stablehlo/stablehlo/tests/ops_chlo.mlir b/stablehlo/stablehlo/tests/ops_chlo.mlir
+ --- stablehlo/stablehlo/tests/ops_chlo.mlir
+ +++ stablehlo/stablehlo/tests/ops_chlo.mlir
+@@ -3122,164 +3024,6 @@ diff --ruN a/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp b/stable
+    }
+  
+    rewriter.replaceOpWithNewOp<mlir::stablehlo::ConcatenateOp>(
+-@@ -2702,7 +2819,7 @@
+-     return limitScalars;
+-   }
+- 
+--  static SmallVector<Value> createInitialValues(
+-+  static FailureOr<SmallVector<Value>> createInitialValues(
+-       ConversionPatternRewriter& rewriter, Location loc, mlir::chlo::ScanOp op,
+-       ValueRange inputs, ValueRange inits) {
+-     size_t numInputs = inputs.size();
+-@@ -2722,20 +2839,40 @@
+-     // Initialize output arrays.
+-     for (size_t i = 0; i < numScanOutputs; ++i) {
+-       auto resultType = cast<RankedTensorType>(op.getResult(i).getType());
+--      Value zero =
+--          ConstantOp::create(rewriter, loc,
+--                             rewriter.getZeroAttr(RankedTensorType::get(
+--                                 {}, resultType.getElementType())));
+-+      Type outElementType = resultType.getElementType();
+-+      auto scalarType = RankedTensorType::get({}, outElementType);
+-+      // getZeroAttr returns null for complex element types, so build the
+-+      // complex zero splat explicitly. Any other element type without a zero
+-+      // attribute is unsupported, so bail out cleanly instead of asserting.
+-+      TypedAttr zeroAttr = rewriter.getZeroAttr(scalarType);
+-+      if (!zeroAttr) {
+-+        auto complexType = dyn_cast<ComplexType>(outElementType);
+-+        if (!complexType)
+-+          return rewriter.notifyMatchFailure(
+-+              op,
+-+              "scan output element type has no zero value and is not a "
+-+              "complex type");
+-+        zeroAttr = DenseElementsAttr::get(
+-+            scalarType,
+-+            mlir::complex::NumberAttr::get(complexType, /*real=*/0.0,
+-+                                           /*imag=*/0.0)
+-+                .getValue());
 -+      }
--+      if (!meshAttr) {
--         return op->emitError("Failed to find mesh attribute on symbol");
--       }
--     }
- diff --ruN a/stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp b/stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
- --- stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
- +++ stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
+-+      Value zero = ConstantOp::create(rewriter, loc, zeroAttr);
+- 
+-       if (resultType.hasStaticShape()) {
+--        initialValues.push_back(BroadcastOp::create(
+--            rewriter, loc, resultType, zero,
+--            rewriter.getDenseI64ArrayAttr(resultType.getShape())));
+-+        // broadcast_in_dim (not the deprecated broadcast op) so the result is
+-+        // interpretable and spec-compliant; zero is a scalar, so there are no
+-+        // broadcast dimensions.
+-+        initialValues.push_back(
+-+            BroadcastInDimOp::create(rewriter, loc, resultType, zero,
+-+                                     rewriter.getDenseI64ArrayAttr({})));
+-       } else {
+-         if (numInputs == 0) {
+-           // This should be caught by verification or earlier checks, but just
+-           // in case.
+--          return {};
+-+          return rewriter.notifyMatchFailure(
+-+              op, "cannot determine dynamic output shape without inputs");
+-         }
+-         Value refInput = inputs[i < numInputs ? i : 0];
+-         Value refShape = shape::ShapeOfOp::create(rewriter, loc, refInput);
+-@@ -2769,41 +2906,54 @@
+-       auto inputType = cast<RankedTensorType>(input.getType());
+-       int64_t rank = inputType.getRank();
+- 
+--      auto build1DTensor = [&](const SmallVector<Value>& scalars) {
+--        SmallVector<Value> parts;
+--        auto i64Ty = RankedTensorType::get({1}, rewriter.getI64Type());
+--        for (Value s : scalars) {
+--          parts.push_back(ReshapeOp::create(rewriter, loc, i64Ty, s));
+--        }
+--        return ConcatenateOp::create(rewriter, loc, parts, 0);
+--      };
+--
+--      Value zero =
+--          ConstantOp::create(rewriter, loc, rewriter.getI64IntegerAttr(0));
+--      SmallVector<Value> startScalars(rank, zero);
+--      startScalars[dim] = index;
+--
+--      Value startTensor = build1DTensor(startScalars);
+--
+--      SmallVector<Value> limitScalars =
+--          getLimitScalars(rewriter, loc, dim, index, input);
+--      Value limitTensor = build1DTensor(limitScalars);
+--
+--      SmallVector<int64_t> strides(rank, 1);
+--      Value stridesTensor = ConstantOp::create(
+--          rewriter, loc,
+--          DenseIntElementsAttr::get(
+--              RankedTensorType::get({rank}, rewriter.getI64Type()), strides));
+--
+-       SmallVector<int64_t> sliceShape(inputType.getShape().begin(),
+-                                       inputType.getShape().end());
+-       sliceShape[dim] = 1;
+-       auto sliceType =
+-           RankedTensorType::get(sliceShape, inputType.getElementType());
+- 
+--      Value slice =
+--          RealDynamicSliceOp::create(rewriter, loc, sliceType, input,
+--                                     startTensor, limitTensor, stridesTensor);
+-+      Value slice;
+-+      if (inputType.hasStaticShape()) {
+-+        // Static shapes: dynamic_slice (size 1 at the scan dim) is simpler,
+-+        // spec-compliant, and interpretable, unlike real_dynamic_slice.
+-+        Value zero =
+-+            ConstantOp::create(rewriter, loc, rewriter.getI64IntegerAttr(0));
+-+        SmallVector<Value> startIndices(rank, zero);
+-+        startIndices[dim] = index;
+-+        slice = DynamicSliceOp::create(
+-+            rewriter, loc, sliceType, input, startIndices,
+-+            rewriter.getDenseI64ArrayAttr(sliceShape));
+-+      } else {
+-+        // Dynamic shapes: real_dynamic_slice with runtime start/limit/stride.
+-+        auto build1DTensor = [&](const SmallVector<Value>& scalars) {
+-+          SmallVector<Value> parts;
+-+          auto i64Ty = RankedTensorType::get({1}, rewriter.getI64Type());
+-+          for (Value s : scalars) {
+-+            parts.push_back(ReshapeOp::create(rewriter, loc, i64Ty, s));
+-+          }
+-+          return ConcatenateOp::create(rewriter, loc, parts, 0);
+-+        };
+-+
+-+        Value zero =
+-+            ConstantOp::create(rewriter, loc, rewriter.getI64IntegerAttr(0));
+-+        SmallVector<Value> startScalars(rank, zero);
+-+        startScalars[dim] = index;
+-+        Value startTensor = build1DTensor(startScalars);
+-+
+-+        SmallVector<Value> limitScalars =
+-+            getLimitScalars(rewriter, loc, dim, index, input);
+-+        Value limitTensor = build1DTensor(limitScalars);
+-+
+-+        SmallVector<int64_t> strides(rank, 1);
+-+        Value stridesTensor = ConstantOp::create(
+-+            rewriter, loc,
+-+            DenseIntElementsAttr::get(
+-+                RankedTensorType::get({rank}, rewriter.getI64Type()), strides));
+-+
+-+        slice =
+-+            RealDynamicSliceOp::create(rewriter, loc, sliceType, input,
+-+                                       startTensor, limitTensor, stridesTensor);
+-+      }
+- 
+-       SmallVector<int64_t> resultShape;
+-       for (int64_t d = 0; d < rank; ++d) {
+-@@ -2939,11 +3089,10 @@
+-         *scanDimSizeOrError);
+- 
+-     // 2. Initial values.
+--    auto initialValues = createInitialValues(rewriter, loc, op, inputs, inits);
+--    if (initialValues.empty() && numScanOutputs > 0) {
+--      return rewriter.notifyMatchFailure(
+--          op, "cannot determine dynamic output shape without inputs");
+--    }
+-+    auto initialValuesOr =
+-+        createInitialValues(rewriter, loc, op, inputs, inits);
+-+    if (failed(initialValuesOr)) return failure();
+-+    SmallVector<Value> initialValues = std::move(*initialValuesOr);
+- 
+-     // 3. Create WhileOp.
+-     SmallVector<Type> whileTypes;
+ diff --ruN a/stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp b/stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp
+ --- stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp
+ +++ stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp
