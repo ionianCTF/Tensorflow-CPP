@@ -46,11 +46,11 @@ cc_library(
     srcs = ["mlir_replay_lib.cc"],
     hdrs = ["mlir_replay_lib.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/mlir/tools/mlir_interpreter/framework",
         "//xla/mlir/tools/mlir_replay/public:execution_trace_proto_cc",
         "//xla/mlir/tools/mlir_replay/public:execution_trace_utils",
         "//xla/service:hlo_proto_cc",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/random",
         "@com_google_absl//absl/random:bit_gen_ref",

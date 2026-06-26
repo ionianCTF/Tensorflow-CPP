@@ -55,12 +55,12 @@ cc_library(
     hdrs = ["preemption_sync_manager.h"],
     deps = [
         ":preemption_notifier",
+        "//third_party/absl/status:status_macros",
         "//xla/pjrt/distributed/coordination:coordination_service_agent",
         "//xla/pjrt/distributed/coordination:coordination_service_proto_cc",
         "//xla/tsl/distributed_runtime:call_options",
         "//xla/tsl/lib/monitoring:gauge",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/log",

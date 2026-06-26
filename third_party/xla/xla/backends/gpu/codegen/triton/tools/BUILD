@@ -18,6 +18,7 @@ xla_cc_binary(
     # symlinked from the lit_lib directory.
     linkopts = ["-Wl,-rpath,$$ORIGIN/../lit_lib"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -31,7 +32,6 @@ xla_cc_binary(
         "//xla/service/gpu/model:block_level_parameters",
         "//xla/stream_executor:device_description",
         "//xla/tools:hlo_module_loader",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/util:command_line_flags",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",

@@ -20,6 +20,7 @@ cc_library(
     hdrs = ["concatenate.h"],
     deps = [
         ":mlir_kernel_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla/codegen/emitters:computation_partitioner",
         "//xla/codegen/emitters:concatenate_kernel_emitter",
@@ -31,7 +32,6 @@ cc_library(
         "//xla/service/gpu:gpu_fusible",
         "//xla/service/gpu:hlo_fusion_analysis",
         "//xla/service/gpu:launch_dimensions",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
@@ -47,6 +47,7 @@ cc_library(
     srcs = ["mlir_kernel_emitter.cc"],
     hdrs = ["mlir_kernel_emitter.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla:shape_util",
         "//xla:status_macros",
@@ -93,7 +94,6 @@ cc_library(
         "//xla/tsl/concurrency:future",
         "//xla/tsl/framework/mlir:status_scoped_diagnostic_handler",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/log",
@@ -187,6 +187,7 @@ cc_library(
     hdrs = ["in_place_dynamic_update_slice.h"],
     deps = [
         ":mlir_kernel_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:xla_data_proto_cc",
         "//xla/codegen/emitters:computation_partitioner",
         "//xla/codegen/emitters:dynamic_update_slice_kernel_emitter",
@@ -201,7 +202,6 @@ cc_library(
         "//xla/service/gpu:hlo_fusion_analysis",
         "//xla/service/gpu:ir_emission_utils",
         "//xla/service/gpu:launch_dimensions",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
@@ -218,6 +218,7 @@ cc_library(
     hdrs = ["loop.h"],
     deps = [
         ":mlir_kernel_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
         "//xla/codegen/emitters:computation_partitioner",
@@ -232,7 +233,6 @@ cc_library(
         "//xla/service/gpu:gpu_fusible",
         "//xla/service/gpu:hlo_fusion_analysis",
         "//xla/service/gpu:launch_dimensions",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",

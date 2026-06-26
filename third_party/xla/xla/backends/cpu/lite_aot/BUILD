@@ -11,6 +11,7 @@ cc_library(
     srcs = ["xla_aot_function.cc"],
     hdrs = ["xla_aot_function.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
@@ -18,7 +19,6 @@ cc_library(
         "//xla/service:executable",
         "//xla/service/cpu:executable_proto_cc",
         "//xla/tsl/concurrency:async_value",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/container:flat_hash_set",

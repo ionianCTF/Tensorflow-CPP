@@ -27,6 +27,7 @@ cc_library(
     hdrs = ["hlo_parser.h"],
     deps = [
         ":hlo_lexer",
+        "//third_party/absl/status:status_macros",
         "//xla:array",
         "//xla:comparison_util",
         "//xla:literal",
@@ -50,7 +51,6 @@ cc_library(
         "//xla/tsl/lib/gtl:map_util",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/base",
@@ -77,6 +77,7 @@ xla_cc_test(
     deps = [
         ":hlo_lexer",
         ":hlo_parser",
+        "//third_party/absl/status:status_macros",
         "//xla:array",
         "//xla:shape_util",
         "//xla:window_util",
@@ -90,7 +91,6 @@ xla_cc_test(
         "//xla/service:pattern_matcher",
         "//xla/tsl/lib/core:status_test_util",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "//xla/tsl/platform:test_main",

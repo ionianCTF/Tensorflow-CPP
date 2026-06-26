@@ -21,6 +21,7 @@ cc_library(
     hdrs = ["copy.h"],
     deps = [
         ":fusion_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla/backends/gpu/runtime:device_to_device_copy_thunk",
         "//xla/backends/gpu/runtime:thunk",
@@ -30,7 +31,6 @@ cc_library(
         "//xla/service:shaped_slice",
         "//xla/service/gpu:hlo_fusion_analysis",
         "//xla/service/gpu:ir_emitter_context",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status",
     ],
 )
@@ -41,6 +41,7 @@ cc_library(
     hdrs = ["cudnn.h"],
     deps = [
         ":fusion_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla/backends/gpu/runtime:cudnn_thunk",
         "//xla/backends/gpu/runtime:thunk",
         "//xla/codegen/emitters:computation_fingerprint",
@@ -49,7 +50,6 @@ cc_library(
         "//xla/service/gpu:gpu_constants",
         "//xla/service/gpu:hlo_fusion_analysis",
         "//xla/service/gpu:ir_emitter_context",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status:statusor",
@@ -62,6 +62,7 @@ xla_test(
     backends = ["gpu"],
     tags = ["cuda-only"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:comparison_util",
         "//xla:debug_options_flags",
         "//xla:error_spec",
@@ -88,7 +89,6 @@ xla_test(
         "//xla/tests:hlo_pjrt_interpreter_reference_mixin",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/log:check",
@@ -121,6 +121,7 @@ cc_library(
         "//xla/service/gpu:__subpackages__",
     ],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:xla_data_proto_cc",
@@ -137,7 +138,6 @@ cc_library(
         "//xla/service/llvm_ir:llvm_util",
         "//xla/stream_executor:device_description",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",
@@ -191,6 +191,7 @@ cc_library(
     hdrs = ["sort.h"],
     deps = [
         ":fusion_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:xla_data_proto_cc",
@@ -202,7 +203,6 @@ cc_library(
         "//xla/service:shaped_slice",
         "//xla/service/gpu:backend_configs_cc",
         "//xla/service/gpu:ir_emitter_context",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status:statusor",
     ],
 )
@@ -239,6 +239,7 @@ cc_library(
     tags = ["gpu"],
     deps = [
         ":kernel_compiler",
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla:xla_proto_cc",
         "//xla/backends/gpu/codegen/emitters:mlir_kernel_emitter",
@@ -256,7 +257,6 @@ cc_library(
         "//xla/service/gpu/model:block_level_parameters",
         "//xla/stream_executor:device_description",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/functional:any_invocable",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings:string_view",

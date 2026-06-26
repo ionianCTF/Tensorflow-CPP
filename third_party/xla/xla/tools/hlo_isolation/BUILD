@@ -33,6 +33,7 @@ cc_library(
     hdrs = ["hlo_isolation_api.h"],
     deps = [
         ":hlo_isolation_proto_cc",
+        "//third_party/absl/status:status_macros",
         "//xla:comparison_util",
         "//xla:error_spec",
         "//xla:literal",
@@ -50,7 +51,6 @@ cc_library(
         "//xla/tools:hlo_decomposer_lib",
         "//xla/tools:hlo_module_loader",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/container:btree",
         "@com_google_absl//absl/container:flat_hash_map",
@@ -92,6 +92,7 @@ xla_cc_test(
         ":hlo_isolation_api",
         ":hlo_isolation_proto_cc",
         ":hlo_isolation_test_base",
+        "//third_party/absl/status:status_macros",
         "//xla:array2d",
         "//xla:literal",
         "//xla:literal_util",
@@ -107,7 +108,6 @@ xla_cc_test(
         "//xla/tests:test_utils",
         "//xla/tests:xla_internal_test_main",  # fixdeps: keep
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/base:nullability",
         "@com_google_absl//absl/functional:any_invocable",

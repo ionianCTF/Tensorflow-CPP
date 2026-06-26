@@ -48,6 +48,7 @@ cc_library(
     srcs = ["hlo_benchmark_runner.cc"],
     hdrs = ["hlo_benchmark_runner.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:literal",
         "//xla:shape_util",
@@ -69,7 +70,6 @@ cc_library(
         "//xla/tools:run_hlo_module_proto_cc",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test_benchmark",
         "@com_google_absl//absl/base",

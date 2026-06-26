@@ -16,9 +16,9 @@ cc_library(
     srcs = ["temporary_directory.cc"],
     hdrs = ["temporary_directory.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",

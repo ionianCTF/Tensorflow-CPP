@@ -168,8 +168,8 @@ tsl_cc_test(
     deps = [
         ":executor",
         ":future",
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "//xla/tsl/platform:test_benchmark",

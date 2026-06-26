@@ -23,7 +23,7 @@ limitations under the License.
 #include "absl/strings/str_cat.h"
 #include "absl/synchronization/mutex.h"
 #include "absl/time/time.h"
-#include "xla/tsl/platform/status_macros.h"
+#include "third_party/absl/status/status_macros.h"
 #include "xla/tsl/platform/env.h"
 
 namespace tsl {

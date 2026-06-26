@@ -37,10 +37,10 @@ cc_library(
     srcs = ["hlo_longest_prefix.cc"],
     hdrs = ["hlo_longest_prefix.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:util",
         "//xla/hlo/ir:hlo",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/strings",
@@ -145,6 +145,7 @@ cc_library(
     visibility = internal_visibility([":friends"]),
     deps = [
         ":hlo_container_util",
+        "//third_party/absl/status:status_macros",
         "//xla:array",
         "//xla:literal_util",
         "//xla:protobuf_util",
@@ -159,7 +160,6 @@ cc_library(
         "//xla/service:dot_as_convolution_util",
         "//xla/service:gather_scatter_utils",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:btree",
@@ -298,6 +298,7 @@ cc_library(
     hdrs = ["hlo_sharding_reconstruction_util.h"],
     compatible_with = get_compatible_with_portable(),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
@@ -305,7 +306,6 @@ cc_library(
         "//xla/hlo/ir:mesh_and_axis",
         "//xla/hlo/ir:named_sharding",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/status",

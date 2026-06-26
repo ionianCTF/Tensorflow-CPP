@@ -15,6 +15,7 @@ cc_library(
     compatible_with = get_compatible_with_portable(),
     visibility = internal_visibility(["//xla/python/ifrt/ir:friends"]),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:xla_data_proto_cc",
@@ -31,7 +32,6 @@ cc_library(
         "//xla/tsl/lib/strings:proto_serialization",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/log",

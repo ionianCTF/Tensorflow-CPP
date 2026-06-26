@@ -30,6 +30,7 @@ cc_library(
         "hlo_pass_interface.h",
     ],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:types",
@@ -38,7 +39,6 @@ cc_library(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:flat_hash_set",
@@ -55,6 +55,7 @@ xla_cc_test(
     srcs = ["hlo_pass_fix_test.cc"],
     deps = [
         ":hlo_pass",
+        "//third_party/absl/status:status_macros",
         "//xla:literal_util",
         "//xla:shape_util",
         "//xla:util",
@@ -65,7 +66,6 @@ xla_cc_test(
         "//xla/service:hlo_proto_cc",
         "//xla/service:pattern_matcher",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_set",
         "@com_google_absl//absl/log:check",
@@ -86,6 +86,7 @@ cc_library(
     local_defines = if_cuda_is_configured(["GOOGLE_CUDA=1"]),
     deps = [
         ":hlo_pass",
+        "//third_party/absl/status:status_macros",
         "//xla:status_macros",
         "//xla:types",
         "//xla:util",
@@ -97,7 +98,6 @@ cc_library(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_set",
         "@com_google_absl//absl/hash",

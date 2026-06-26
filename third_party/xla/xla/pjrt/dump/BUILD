@@ -15,12 +15,12 @@ cc_library(
     compatible_with = (get_compatible_with_libtpu_portable() + get_compatible_with_portable()),
     deps = [
         ":mlir",
+        "//third_party/absl/status:status_macros",
         "//xla/pjrt:pjrt_compiler",
         "//xla/pjrt:pjrt_executable",
         "//xla/service:dump",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",

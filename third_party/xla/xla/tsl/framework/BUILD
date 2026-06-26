@@ -315,9 +315,9 @@ cc_library(
     deps = [
         ":device_id_impl",
         ":device_type",
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:status",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/util:device_name_utils",
         "@com_google_absl//absl/algorithm:container",

@@ -21,9 +21,9 @@ cc_library(
     deps = [
         ":register",
         ":stablehlo",
+        "//third_party/absl/status:status_macros",
         "//xla/hlo/ir:hlo",
         "//xla/hlo/translate/hlo_to_mhlo:hlo_to_mlir_hlo",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",
         "@llvm-project//llvm:Support",
@@ -108,6 +108,7 @@ cc_library(
     hdrs = ["stablehlo.h"],
     compatible_with = get_compatible_with_portable(),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla/hlo/ir:hlo",
         "//xla/hlo/translate/hlo_to_mhlo:hlo_module_importer",
@@ -119,7 +120,6 @@ cc_library(
         "//xla/service:hlo_proto_cc",
         "//xla/service/llvm_ir:llvm_util",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",

@@ -44,6 +44,7 @@ onednn_graph_cc_library(
     deps = [
         ":onednn_interop",
         ":onednn_threadpool",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:types",
@@ -60,7 +61,6 @@ onednn_graph_cc_library(
         "//xla/tsl/mkl:onednn",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:flat_hash_set",
@@ -124,6 +124,7 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         ":onednn_threadpool",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla/backends/cpu/runtime:thunk",
         "//xla/runtime:buffer_use",
@@ -138,7 +139,6 @@ cc_library(
         "//xla/tsl/concurrency:async_value",
         "//xla/tsl/mkl:onednn",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base",
         "@com_google_absl//absl/base:dynamic_annotations",

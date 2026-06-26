@@ -20,6 +20,7 @@ cc_library(
     srcs = ["hlo_runner_legacy.cc"],
     hdrs = ["hlo_runner_legacy.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:executable_run_options",
         "//xla:literal",
         "//xla:literal_util",
@@ -48,7 +49,6 @@ cc_library(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/base:nullability",

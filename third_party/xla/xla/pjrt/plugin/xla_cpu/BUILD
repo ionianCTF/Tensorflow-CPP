@@ -80,6 +80,7 @@ cc_library(
     deps = [
         ":cpu_device_description",
         ":cpu_topology",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla/backends/cpu:target_machine_options",
@@ -92,7 +93,6 @@ cc_library(
         "//xla/pjrt:utils",
         "//xla/runtime:device_id",
         "//xla/tsl/lib/strings:proto_serialization",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",
@@ -115,9 +115,9 @@ cc_library(
     hdrs = ["cpu_topology.h"],
     deps = [
         ":cpu_topology_proto_cc",
+        "//third_party/absl/status:status_macros",
         "//xla/backends/cpu:target_machine_options",
         "//xla/pjrt:pjrt_common",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/types:span",
     ],

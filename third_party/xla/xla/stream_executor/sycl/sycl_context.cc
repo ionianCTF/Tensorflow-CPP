@@ -15,7 +15,7 @@ limitations under the License.
 
 #include "xla/stream_executor/sycl/sycl_context.h"
 
-#include "xla/tsl/platform/status_macros.h"
+#include "third_party/absl/status/status_macros.h"
 
 namespace stream_executor::sycl {
 

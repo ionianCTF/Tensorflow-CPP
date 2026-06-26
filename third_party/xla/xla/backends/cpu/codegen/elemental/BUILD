@@ -21,6 +21,7 @@ cc_library(
     hdrs = ["concatenate_kernel_emitter.h"],
     deps = [
         ":elemental_kernel_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla/backends/cpu/codegen:kernel_api_ir_builder",
@@ -35,7 +36,6 @@ cc_library(
         "//xla/service/cpu:backend_config_proto_cc",
         "//xla/service/cpu:ir_emitter",
         "//xla/service/llvm_ir:ir_array",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/log",
@@ -67,6 +67,7 @@ cc_library(
     srcs = ["elemental_kernel_emitter.cc"],
     hdrs = ["elemental_kernel_emitter.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla/backends/cpu/codegen:kernel_api_ir_builder",
@@ -88,7 +89,6 @@ cc_library(
         "//xla/service/llvm_ir:llvm_util",
         "//xla/service/llvm_ir:loop_emitter",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/log",

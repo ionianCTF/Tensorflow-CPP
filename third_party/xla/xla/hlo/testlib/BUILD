@@ -26,6 +26,7 @@ cc_library(
     srcs = ["verified_hlo_module.cc"],
     hdrs = ["verified_hlo_module.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:status_macros",
         "//xla:util",
@@ -36,7 +37,6 @@ cc_library(
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
         "//xla/tsl/platform:status",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/strings",
@@ -51,6 +51,7 @@ cc_library(
     deps = [
         ":filecheck",
         ":verified_hlo_module",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:shape_layout",
         "//xla:shape_util",
@@ -67,7 +68,6 @@ cc_library(
         "//xla/service:hlo_verifier",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/algorithm:container",
@@ -93,10 +93,10 @@ cc_library(
         "@llvm-project//llvm:FileCheck",
     ],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:resource_loader",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:subprocess",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",

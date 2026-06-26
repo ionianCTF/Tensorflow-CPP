@@ -44,6 +44,7 @@ cc_library(
     srcs = ["hlo_bisect_utils.cc"],
     hdrs = ["hlo_bisect_utils.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:error_spec",
         "//xla:literal",
@@ -67,7 +68,6 @@ cc_library(
         "//xla/tools/hlo_bisect:hlo_bisect_state",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:subprocess",
         "//xla/tsl/protobuf:error_codes_proto_impl_cc",

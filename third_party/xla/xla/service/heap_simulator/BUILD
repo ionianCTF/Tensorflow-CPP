@@ -38,6 +38,7 @@ cc_library(
     deps = [
         ":allocation_block",
         ":free_chunks_manager",
+        "//third_party/absl/status:status_macros",
         "//xla:comparison_util",
         "//xla:union_find",
         "//xla:util",
@@ -53,7 +54,6 @@ cc_library(
         "//xla/service:logical_buffer",
         "//xla/service:time_utils",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/base:nullability",

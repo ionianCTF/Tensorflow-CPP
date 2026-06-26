@@ -86,6 +86,7 @@ cc_library(
     srcs = ["hlo_opt_test_only_passes.cc"],
     hdrs = ["hlo_opt_test_only_passes.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla/hlo/builder:xla_builder",
         "//xla/hlo/builder:xla_computation",
@@ -98,7 +99,6 @@ cc_library(
         "//xla/hlo/transforms/simplifiers:algebraic_simplifier",
         "//xla/service:hlo_module_config",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_set",
         "@com_google_absl//absl/log:check",

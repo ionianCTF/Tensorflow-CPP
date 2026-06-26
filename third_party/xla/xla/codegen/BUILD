@@ -29,7 +29,7 @@ cc_library(
     deps = [
         ":kernel_definition",
         ":kernel_source",
-        "//xla/tsl/platform:status_macros",
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings:string_view",
@@ -121,12 +121,12 @@ cc_library(
     hdrs = ["ir_emission_utils.h"],
     deps = [
         ":hlo_fusion_spec",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
         "//xla/hlo/ir:hlo",
         "//xla/hlo/utils:hlo_traversal",
         "//xla/service:buffer_assignment",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:flat_hash_set",

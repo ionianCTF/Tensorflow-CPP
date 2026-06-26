@@ -48,6 +48,7 @@ cc_library(
     ],
     visibility = ["//visibility:private"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:bit_cast",
         "//xla:fp_util",
         "//xla:literal",
@@ -66,7 +67,6 @@ cc_library(
         "//xla/tests:xla_test_backend_predicates",
         "//xla/tsl/lib/core:status_test_util",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "//xla/tsl/util:command_line_flags",

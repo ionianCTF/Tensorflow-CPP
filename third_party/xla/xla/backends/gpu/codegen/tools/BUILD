@@ -60,9 +60,9 @@ xla_cc_binary(
     visibility = [":codegen_tests"],
     deps = [
         ":test_lib",
+        "//third_party/absl/status:status_macros",
         "//xla/codegen/tools:test_lib",
         "//xla/hlo/analysis:symbolic_map",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",
         "@llvm-project//llvm:Support",
@@ -119,8 +119,8 @@ xla_cc_binary(
     srcs = ["fusion_wrapper.cc"],
     visibility = ["//visibility:private"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/codegen/tools:test_lib",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",

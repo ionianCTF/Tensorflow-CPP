@@ -46,11 +46,11 @@ cc_library(
         "//xla/python/ifrt/ir:friends",
     ]),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:array",
         "//xla:xla_data_proto_cc",
         "//xla/hlo/ir:hlo",
         "//xla/python/ifrt/ir:sharding_param",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_set",
         "@com_google_absl//absl/log:check",
@@ -68,6 +68,7 @@ xla_cc_test(
     srcs = ["sharding_conversions_test.cc"],
     deps = [
         ":sharding_conversions",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
         "//xla/hlo/ir:hlo",
@@ -78,7 +79,6 @@ xla_cc_test(
         "//xla/python/ifrt:test_util",
         "//xla/python/ifrt/ir:sharding_param",
         "//xla/tsl/lib/core:status_test_util",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/util/proto:parse_text_proto",
         "@com_google_absl//absl/container:flat_hash_map",

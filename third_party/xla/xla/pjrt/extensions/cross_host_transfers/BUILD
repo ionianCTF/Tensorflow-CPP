@@ -51,6 +51,7 @@ xla_test(
     ]),
     deps = [
         ":pjrt_c_api_cross_host_transfer_extension",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:future",
         "//xla:literal",
@@ -73,7 +74,6 @@ xla_test(
         "//xla/tests:literal_test_util",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:status",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:subprocess",
         "//xla/tsl/util:command_line_flags",

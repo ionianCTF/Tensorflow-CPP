@@ -60,6 +60,7 @@ cc_library(
     ],
     deps = [
         ":passes_inc_gen",
+        "//third_party/absl/status:status_macros",
         "//xla:permutation_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -78,7 +79,6 @@ cc_library(
         "//xla/stream_executor/gpu:collective_kernel_metadata",
         "//xla/stream_executor/gpu:tma_metadata",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
