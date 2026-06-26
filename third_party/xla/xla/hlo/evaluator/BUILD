@@ -64,6 +64,7 @@ cc_library(
     ]),
     deps = [
         ":hlo_evaluator_interface",
+        "//third_party/absl/status:status_macros",
         "//xla:array2d",
         "//xla:comparison_util",
         "//xla:literal",
@@ -85,7 +86,6 @@ cc_library(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/base",
@@ -210,12 +210,12 @@ cc_library(
     hdrs = ["caching_hlo_evaluator.h"],
     deps = [
         ":hlo_evaluator_interface",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla/hlo/ir:hlo",
         "//xla/service:dynamic_dimension_inference",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
@@ -234,6 +234,7 @@ xla_cc_test(
     deps = [
         ":caching_hlo_evaluator",
         ":hlo_evaluator_interface",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:literal_util",
         "//xla:types",
@@ -242,7 +243,6 @@ xla_cc_test(
         "//xla/tsl/lib/core:status_test_util",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:test",
         "//xla/tsl/platform:test_main",  # fixdeps: keep
         "@com_google_absl//absl/status",

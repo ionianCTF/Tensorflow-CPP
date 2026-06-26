@@ -50,9 +50,9 @@ cc_library(
     ],
     hdrs = ["kernel_name_tracer.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/stream_executor:platform",
         "//xla/stream_executor/platform:platform_object_registry",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status:statusor",
     ] + if_cuda_is_configured([
@@ -74,6 +74,7 @@ xla_test(
     ],
     deps = [
         ":kernel_name_tracer",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
         "//xla/backends/gpu/runtime:command",
@@ -99,7 +100,6 @@ xla_test(
         "//xla/stream_executor/gpu:gpu_test_kernels",
         "//xla/stream_executor/gpu:gpu_test_kernels_fatbin",
         "//xla/stream_executor/rocm:rocm_platform_id",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:status_matchers",

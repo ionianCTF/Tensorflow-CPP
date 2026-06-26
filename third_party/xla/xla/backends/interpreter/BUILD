@@ -28,6 +28,7 @@ cc_library(
     deps = [
         ":executable",
         ":platform_id",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:status_macros",
         "//xla:util",
@@ -52,7 +53,6 @@ cc_library(
         "//xla/stream_executor:platform",
         "//xla/stream_executor:stream_executor_h",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
@@ -75,6 +75,7 @@ cc_library(
     srcs = ["executable_base.cc"],
     hdrs = ["executable_base.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_tree",
         "//xla:shape_util",
@@ -95,7 +96,6 @@ cc_library(
         "//xla/stream_executor:stream_executor_h",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:vlog_is_on",

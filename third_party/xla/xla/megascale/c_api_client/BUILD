@@ -20,6 +20,7 @@ cc_library(
     deps = [
         ":c_api_megascale_error_aggregator",
         ":megascale_types",
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -47,7 +48,6 @@ cc_library(
         "//xla/stream_executor:device_address",
         "//xla/tsl/platform:logging",
         "//xla/tsl/platform:macros",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base",
         "@com_google_absl//absl/base:core_headers",
@@ -94,6 +94,7 @@ cc_library(
         "//xla/pjrt/c_api_client:__subpackages__",
     ]),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/megascale:addresses_proto_cc",
         "//xla/megascale:dcn_topology_proto_cc",
         "//xla/pjrt:pjrt_api",
@@ -102,7 +103,6 @@ cc_library(
         "//xla/pjrt/c:pjrt_c_api_megascale_extension_hdrs",
         "//xla/pjrt/plugin:plugin_names",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",

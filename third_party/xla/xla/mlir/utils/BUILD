@@ -50,10 +50,10 @@ cc_library(
     hdrs = ["type_util.h"],
     compatible_with = get_compatible_with_portable(),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status:statusor",
         "@llvm-project//llvm:Support",

@@ -126,6 +126,7 @@ cc_library(
     compatible_with = get_compatible_with_portable(),
     deps = [
         ":autotune_cache_key",
+        "//third_party/absl/status:status_macros",
         "//xla:autotune_results_proto_cc",
         "//xla:autotuning_proto_cc",
         "//xla:status_macros",
@@ -135,7 +136,6 @@ cc_library(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:flat_hash_map",
@@ -160,6 +160,7 @@ cc_library(
     srcs = ["redzone_buffers.cc"],
     hdrs = ["redzone_buffers.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:executable_run_options",
         "//xla:shape_util",
         "//xla:util",
@@ -171,7 +172,6 @@ cc_library(
         "//xla/stream_executor:stream",
         "//xla/stream_executor/gpu:redzone_allocator",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",
@@ -221,6 +221,7 @@ xla_cc_test(
     deps = [
         ":autotune_cache_key",
         ":autotuner_cache",
+        "//third_party/absl/status:status_macros",
         "//xla:autotune_results_proto_cc",
         "//xla:autotuning_proto_cc",
         "//xla:xla_proto_cc",
@@ -239,7 +240,6 @@ xla_cc_test(
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "//xla/tsl/util/proto:proto_matchers",
@@ -262,6 +262,7 @@ cc_library(
     hdrs = ["autotuner_pass.h"],
     tags = ["gpu"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:util",
         "//xla:xla_proto_cc",
         "//xla/backends/autotuner:autotuner_cache_interface",
@@ -290,7 +291,6 @@ cc_library(
         "//xla/stream_executor/platform:platform_object_registry",
         "//xla/stream_executor/sycl:sycl_platform_id",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:flat_hash_set",

@@ -23,6 +23,7 @@ cc_library(
     deps = [
         ":parallel_loop_emitter",
         ":sort_util",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_util",
         "//xla:status_macros",
@@ -58,7 +59,6 @@ cc_library(
         "//xla/stream_executor:device_description",
         "//xla/stream_executor/gpu:tma_metadata",
         "//xla/tsl/concurrency:future",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
@@ -80,6 +80,7 @@ cc_library(
     hdrs = ["sort_util.h"],
     deps = [
         ":parallel_loop_emitter",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -93,7 +94,6 @@ cc_library(
         "//xla/service/llvm_ir:llvm_util",
         "//xla/service/llvm_ir:loop_emitter",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings",
@@ -109,6 +109,7 @@ cc_library(
     hdrs = ["parallel_loop_emitter.h"],
     compatible_with = get_compatible_with_portable(),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla/service/gpu:launch_dimensions",
         "//xla/service/gpu:target_util",
@@ -117,7 +118,6 @@ cc_library(
         "//xla/service/llvm_ir:llvm_loop",
         "//xla/service/llvm_ir:llvm_util",
         "//xla/service/llvm_ir:loop_emitter",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status",

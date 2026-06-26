@@ -39,11 +39,11 @@ cc_library(
     hdrs = ["serialization.h"],
     deps = [
         ":coded_stream_iterators",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_util",
         "//xla/service:hlo_proto_cc",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",
@@ -57,6 +57,7 @@ xla_cc_test(
     srcs = ["serialization_test.cc"],
     deps = [
         ":serialization",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:literal_util",
         "//xla:shape_util",
@@ -64,7 +65,6 @@ xla_cc_test(
         "//xla/service:hlo_proto_cc",
         "//xla/tsl/lib/core:status_test_util",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/util/proto:proto_matchers",
         "@com_google_absl//absl/status:statusor",

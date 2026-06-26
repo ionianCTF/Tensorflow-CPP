@@ -34,9 +34,9 @@ cc_library(
     visibility = [":friends"],
     deps = [
         ":custom_kernel_proto_cc",
+        "//third_party/absl/status:status_macros",
         "//xla/stream_executor:kernel_spec",
         "//xla/stream_executor:launch_dim",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings:str_format",

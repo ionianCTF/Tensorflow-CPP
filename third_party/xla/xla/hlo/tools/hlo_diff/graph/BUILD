@@ -32,6 +32,7 @@ cc_library(
     hdrs = ["hlo_gumgraph.h"],
     deps = [
         ":hlo_gumgraph_node",
+        "//third_party/absl/status:status_macros",
         "//xla:status_macros",
         "//xla/hlo/ir:hlo",
         "//xla/hlo/tools/hlo_diff/graph/analysis:hlo_value_tracing",
@@ -40,7 +41,6 @@ cc_library(
         "//xla/service:call_graph",
         "//xla/service:hlo_value",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:nullability",
         "@com_google_absl//absl/container:flat_hash_map",

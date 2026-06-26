@@ -31,6 +31,7 @@ cc_library(
     compatible_with = [],
     deps = [
         ":split_proto_cli_proto_cc",
+        "//third_party/absl/status:status_macros",
         "//xla:xla_data_proto_cc",
         "//xla/backends/gpu/codegen/kernels:custom_kernel_proto_cc",
         "//xla/backends/gpu/runtime:thunk_proto_cc",
@@ -40,7 +41,6 @@ cc_library(
         "//xla/service/gpu:gpu_executable_proto_cc",
         "//xla/stream_executor:device_description_proto_cc",
         "//xla/stream_executor/abi:executable_abi_version_proto_cc",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/util:fixed_option_set_flag",
         "//xla/tsl/util:sorted_range",
         "//xla/util/split_proto:split_executable_and_options_writer",
@@ -73,10 +73,10 @@ xla_cc_binary(
     srcs = ["split_proto_cli.cc"],
     deps = [
         ":split_proto_cli_lib",
+        "//third_party/absl/status:status_macros",
         "//xla/service:riegeli_file_reader_factory",
         "//xla/service:riegeli_file_writer_factory",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/util:command_line_flags",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",

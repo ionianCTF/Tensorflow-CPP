@@ -120,6 +120,7 @@ cc_library(
     srcs = ["cost_model_config_optimization.cc"],
     hdrs = ["cost_model_config_optimization.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:xla_data_proto_cc",
         "//xla:xla_proto_cc",
         "//xla/backends/gpu/transforms:convert_triton_gemm_config",
@@ -136,7 +137,6 @@ cc_library(
         "//xla/service/gpu/model:triton_emitter_constraints",
         "//xla/stream_executor:device_description",
         "//xla/tools:hlo_decomposer_lib",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/util:sorted_range",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/container:flat_hash_set",

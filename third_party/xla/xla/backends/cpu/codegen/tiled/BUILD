@@ -32,6 +32,7 @@ cc_library(
         "//xla/service/cpu:__pkg__",
     ],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -56,7 +57,6 @@ cc_library(
         "//xla/service:buffer_assignment",
         "//xla/service:instruction_fusion",
         "//xla/service/cpu:cpu_options",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/container:flat_hash_set",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",

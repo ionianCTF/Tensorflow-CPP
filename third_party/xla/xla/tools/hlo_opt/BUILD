@@ -33,6 +33,7 @@ cc_library(
     srcs = ["compiled_opt_lib.cc"],
     hdrs = ["compiled_opt_lib.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:xla_proto_cc",
         "//xla/backends/gpu/transforms:scatter_determinism_expander",
@@ -69,7 +70,6 @@ cc_library(
         "//xla/service/spmd/shardy:shardy_xla_pass",
         "//xla/stream_executor:platform",
         "//xla/stream_executor:stream_executor_h",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log:check",
         "@com_google_absl//absl/status:statusor",
@@ -84,6 +84,7 @@ cc_library(
     tags = ["gpu"],
     deps = [
         ":compiled_opt_lib",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:shape_util",
         "//xla:types",
@@ -138,7 +139,6 @@ cc_library(
         "//xla/stream_executor/cuda:cuda_compute_capability",
         "//xla/stream_executor/platform:initialize",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base",
         "@com_google_absl//absl/container:flat_hash_map",
@@ -166,6 +166,7 @@ cc_library(
     srcs = ["cpu_opt.cc"],
     deps = [
         ":compiled_opt_lib",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:shape_util",
         "//xla:util",
@@ -207,7 +208,6 @@ cc_library(
         "//xla/stream_executor/host:host_platform",
         "//xla/stream_executor/platform:initialize",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status:statusor",

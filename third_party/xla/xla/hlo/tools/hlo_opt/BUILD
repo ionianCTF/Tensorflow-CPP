@@ -12,6 +12,7 @@ cc_library(
     srcs = ["opt_main.cc"],
     deps = [
         ":opt_lib",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla/hlo/ir:hlo",
         "//xla/service:hlo_module_config",
@@ -19,7 +20,6 @@ cc_library(
         "//xla/tools:hlo_module_loader",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/util:command_line_flags",
         "@com_google_absl//absl/log",
@@ -38,6 +38,7 @@ cc_library(
     srcs = ["opt_lib.cc"],
     hdrs = ["opt_lib.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:literal_pool",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
@@ -127,7 +128,6 @@ cc_library(
         "//xla/service:float_support",
         "//xla/service:platform_util",
         "//xla/stream_executor/platform:initialize",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:flat_hash_map",

@@ -95,6 +95,7 @@ ifrt_proxy_cc_test(
         "no_oss",
     ],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla/pjrt/plugin/xla_cpu:cpu_client_options",
         "//xla/pjrt/plugin/xla_cpu:xla_cpu_pjrt_client",
@@ -108,7 +109,6 @@ ifrt_proxy_cc_test(
         "//xla/python/pjrt_ifrt",
         "//xla/tsl/concurrency:future",
         "//xla/tsl/concurrency:ref_count",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/base:core_headers",
@@ -134,6 +134,7 @@ cc_library(
     srcs = ["scoped_pjrt_cpu_via_proxy.cc"],
     hdrs = ["scoped_pjrt_cpu_via_proxy.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/pjrt:pjrt_client",
         "//xla/pjrt/plugin/xla_cpu:cpu_client_options",
         "//xla/pjrt/plugin/xla_cpu:xla_cpu_pjrt_client",
@@ -144,7 +145,6 @@ cc_library(
         "//xla/python/ifrt_proxy/client:registry",
         "//xla/python/ifrt_proxy/server:grpc_server",
         "//xla/python/pjrt_ifrt",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/platform:test",
         "@com_google_absl//absl/log",

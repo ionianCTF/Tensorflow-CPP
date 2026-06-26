@@ -53,6 +53,7 @@ cc_library(
     visibility = internal_visibility([":friends"]),
     deps = [
         ":pjrt_c_api_multi_slice_config",
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla:literal",
         "//xla:shape_util",
@@ -115,7 +116,6 @@ cc_library(
         "//xla/tsl/concurrency:ref_count",
         "//xla/tsl/framework:allocator",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "//xla/tsl/protobuf:coordination_service_proto_cc",
         "@com_google_absl//absl/algorithm:container",

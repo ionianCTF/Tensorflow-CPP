@@ -22,8 +22,8 @@ cc_library(
     deps = [
         ":communicator",
         ":rank_id",
+        "//third_party/absl/status:status_macros",
         "//xla:util",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/container:btree",
         "@com_google_absl//absl/functional:function_ref",
         "@com_google_absl//absl/status",
@@ -51,9 +51,9 @@ cc_library(
     hdrs = ["collectives_registry.h"],
     deps = [
         ":collectives",
+        "//third_party/absl/status:status_macros",
         "//xla:util",
         "//xla/service:platform_util",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:btree",

@@ -78,6 +78,7 @@ onednn_graph_cc_library(
     deps = [
         ":onednn_fusion",
         ":onednn_support",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -86,7 +87,6 @@ onednn_graph_cc_library(
         "//xla/hlo/ir:hlo",
         "//xla/tsl/mkl:onednn",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/container:flat_hash_map",
         "@com_google_absl//absl/functional:any_invocable",
@@ -140,6 +140,7 @@ cc_library(
     hdrs = ["ynn_emitter.h"],
     deps = [
         ":ynn_support",
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:literal_util",
         "//xla:shape_util",
@@ -151,7 +152,6 @@ cc_library(
         "//xla/stream_executor:device_address",
         "//xla/tsl/platform:errors",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@XNNPACK//ynnpack",
         "@com_google_absl//absl/algorithm:container",
@@ -174,6 +174,7 @@ cc_library(
     srcs = ["ynn_support.cc"],
     hdrs = ["ynn_support.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:util",
         "//xla:xla_data_proto_cc",
@@ -182,7 +183,6 @@ cc_library(
         "//xla/backends/cpu/runtime/ynnpack:ynn_interop",
         "//xla/hlo/ir:hlo",
         "//xla/service:pattern_matcher",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@XNNPACK//ynnpack",
         "@com_google_absl//absl/algorithm:container",
@@ -238,6 +238,7 @@ cc_library(
     srcs = ["constant_allocation.cc"],
     hdrs = ["constant_allocation.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:literal",
         "//xla:shape_util",
         "//xla:util",
@@ -245,7 +246,6 @@ cc_library(
         "//xla/hlo/ir:hlo",
         "//xla/service:buffer_assignment",
         "//xla/stream_executor:device_address",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/log",

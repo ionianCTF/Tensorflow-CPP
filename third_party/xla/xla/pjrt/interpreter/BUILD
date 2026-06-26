@@ -14,6 +14,7 @@ cc_library(
     hdrs = ["interpreter_client.h"],
     visibility = internal_visibility(["//xla:friends"]),
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:future",
         "//xla:literal",
         "//xla:shape_util",
@@ -55,7 +56,6 @@ cc_library(
         "//xla/service:topk_rewriter",
         "//xla/service:triangular_solve_expander",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/base:core_headers",

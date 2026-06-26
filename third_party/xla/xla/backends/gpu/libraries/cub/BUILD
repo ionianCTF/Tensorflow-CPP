@@ -61,11 +61,11 @@ cc_library(
     hdrs = ["cub_sort_utils.h"],
     visibility = ["//xla:internal"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:shape_util",
         "//xla:xla_data_proto_cc",
         "//xla/hlo/ir:hlo",
         "//xla/service:hlo_proto_cc",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/strings",
         "@com_google_absl//absl/strings:str_format",
@@ -110,8 +110,8 @@ cuda_library(
     tags = ["cuda-only"],
     deps = [
         ":scratch_space_lookup_table_proto_cc",
+        "//third_party/absl/status:status_macros",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings",

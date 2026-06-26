@@ -24,6 +24,7 @@ cc_library(
     deps = [
         ":constants",
         ":utils",
+        "//third_party/absl/status:status_macros",
         "//xla:shape_layout",
         "//xla:shape_util",
         "//xla:util",
@@ -43,7 +44,6 @@ cc_library(
         "//xla/tsl/framework/mlir:status_scoped_diagnostic_handler",
         "//xla/tsl/platform:env",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:flat_hash_map",

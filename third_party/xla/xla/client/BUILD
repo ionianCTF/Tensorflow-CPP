@@ -32,6 +32,7 @@ cc_library(
     srcs = ["client.cc"],
     hdrs = ["client.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:execution_options_util",
         "//xla:literal",
         "//xla:shape_util",
@@ -44,7 +45,6 @@ cc_library(
         "//xla/service",
         "//xla/service:hlo_proto_cc",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
@@ -59,6 +59,7 @@ cc_library(
     srcs = ["executable_build_options.cc"],
     hdrs = ["executable_build_options.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:execution_options_util",
         "//xla:shape_util",
@@ -69,7 +70,6 @@ cc_library(
         "//xla/service:compilation_environments",
         "//xla/service:computation_placer",
         "//xla/tsl/platform:env",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/algorithm:container",
         "@com_google_absl//absl/container:inlined_vector",
@@ -113,6 +113,7 @@ cc_library(
     deps = [
         ":client",
         ":executable_build_options",
+        "//third_party/absl/status:status_macros",
         "//xla:debug_options_flags",
         "//xla:executable_run_options",
         "//xla:literal",
@@ -136,7 +137,6 @@ cc_library(
         "//xla/stream_executor:stream",
         "//xla/stream_executor:stream_executor_h",
         "//xla/tsl/platform:errors",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/log:check",
@@ -180,6 +180,7 @@ cc_library(
     deps = [
         ":compile_only_client",
         ":local_client",
+        "//third_party/absl/status:status_macros",
         "//xla:types",
         "//xla/service",
         "//xla/service:compile_only_service",
@@ -189,7 +190,6 @@ cc_library(
         "//xla/stream_executor:platform",
         "//xla/stream_executor:stream_executor_h",
         "//xla/tsl/platform:logging",
-        "//xla/tsl/platform:status_macros",
         "//xla/tsl/platform:statusor",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/container:flat_hash_map",

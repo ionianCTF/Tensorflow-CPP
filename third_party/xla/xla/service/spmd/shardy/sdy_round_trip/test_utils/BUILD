@@ -19,12 +19,12 @@ cc_library(
     srcs = ["stablehlo_to_hlo_to_stablehlo.cc"],
     hdrs = ["stablehlo_to_hlo_to_stablehlo.h"],
     deps = [
+        "//third_party/absl/status:status_macros",
         "//xla/hlo/ir:hlo",
         "//xla/hlo/translate:register",
         "//xla/hlo/translate:stablehlo",
         "//xla/service:hlo_module_config",
         "//xla/service:hlo_proto_cc",
-        "//xla/tsl/platform:status_macros",
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/status",
         "@com_google_absl//absl/status:statusor",

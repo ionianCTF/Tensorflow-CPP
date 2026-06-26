@@ -18,7 +18,7 @@ limitations under the License.
 #include <memory>
 
 #include "absl/status/status.h"
-#include "xla/tsl/platform/status_macros.h"
+#include "third_party/absl/status/status_macros.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/LogicalResult.h"
