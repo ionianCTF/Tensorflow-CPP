@@ -398,6 +398,39 @@ TEST_P(SliceOpTest, BeginNonZeroSizeMinus1Axis1BFloat16) {
                                 Eigen::bfloat16(8), Eigen::bfloat16(9)}));
 }
 
+TEST(SliceOpValidationTest, NegativeBeginIsRejected) {
+  SliceOpModel<float, int32_t> m({4, 1, 1, 1}, {4}, {-1, 0, 0, 0}, {4},
+                                 {1, 1, 1, 1}, TensorType_INT32,
+                                 TensorType_FLOAT32, TestType::kDynamic);
+  m.SetInput({1, 2, 3, 4});
+  EXPECT_EQ(m.Invoke(), kTfLiteError);
+}
+
+TEST(SliceOpValidationTest, BeginPlusSizeOutOfBoundsIsRejected) {
+  SliceOpModel<float, int32_t> m({4, 1, 1, 1}, {4}, {2, 0, 0, 0}, {4},
+                                 {3, 1, 1, 1}, TensorType_INT32,
+                                 TensorType_FLOAT32, TestType::kDynamic);
+  m.SetInput({1, 2, 3, 4});
+  EXPECT_EQ(m.Invoke(), kTfLiteError);
+}
+
+TEST(SliceOpValidationTest, Int64SizeOverflowIsRejected) {
+  SliceOpModel<float, int64_t> m({4, 1, 1, 1}, {4}, {1, 0, 0, 0}, {4},
+                                 {INT64_MAX, 1, 1, 1}, TensorType_INT64,
+                                 TensorType_FLOAT32, TestType::kDynamic);
+  m.SetInput({1, 2, 3, 4});
+  EXPECT_EQ(m.Invoke(), kTfLiteError);
+}
+
+TEST(SliceOpValidationTest, StaticOutputShapeRejectsOutOfRangeBegin) {
+  SliceOpModel<float, int32_t> m({4, 1, 1, 1}, {4}, {5, 0, 0, 0}, {4},
+                                 {1, 1, 1, 1}, TensorType_INT32,
+                                 TensorType_FLOAT32, TestType::kConst,
+                                 {1, 1, 1, 1});
+  m.SetInput({1, 2, 3, 4});
+  EXPECT_EQ(m.Invoke(), kTfLiteError);
+}
+
 INSTANTIATE_TEST_SUITE_P(SliceOpTest, SliceOpTest,
                          ::testing::Values(TestType::kConst,
                                            TestType::kDynamic));
