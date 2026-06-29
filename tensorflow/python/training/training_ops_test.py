@@ -22,6 +22,7 @@ import numpy as np
 from tensorflow.python.eager import def_function
 from tensorflow.python.framework import constant_op
 from tensorflow.python.framework import dtypes
+from tensorflow.python.framework import errors_impl
 from tensorflow.python.framework import ops
 from tensorflow.python.framework import test_util
 from tensorflow.python.framework.test_util import TensorFlowTestCase
@@ -505,6 +506,47 @@ class TrainingOpsTest(TensorFlowTestCase):
     thread2.start()
     thread1.join()
     thread2.join()
+
+
+  def testSparseApplyInvalidDimensions(self):
+    with self.session(use_gpu=False):
+      var = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      accum = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      accum_update = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      lr = np.array(2.0, dtype=np.float32)
+      rho = np.array(0.9, dtype=np.float32)
+      epsilon = np.array(1e-6, dtype=np.float32)
+      grad = np.array([1.0, 2.0], dtype=np.float32)
+      indices = np.array([0, 2], dtype=np.int32)
+      self.evaluate(variables.global_variables_initializer())
+
+      with self.assertRaisesRegex(
+          (errors_impl.InvalidArgumentError, ValueError),
+          "(grad must have the same number of dimensions as var|Shapes must be"
+          " equal rank)",
+      ):
+        self.evaluate(
+            gen_training_ops.sparse_apply_adadelta(
+                var, accum, accum_update, lr, rho, epsilon, grad, indices
+            )
+        )
+
+      # Also test SparseApplyRMSProp to verify the rank check behaves correctly
+      var_rms = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      ms = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      mom = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
+      momentum = np.array(0.9, dtype=np.float32)
+      self.evaluate(variables.global_variables_initializer())
+      with self.assertRaisesRegex(
+          (errors_impl.InvalidArgumentError, ValueError),
+          "(grad must have the same number of dimensions as var|Shapes must be"
+          " equal rank)",
+      ):
+        self.evaluate(
+            gen_training_ops.sparse_apply_rms_prop(
+                var_rms, ms, mom, lr, rho, momentum, epsilon, grad, indices
+            )
+        )
 
 
 if __name__ == '__main__':
