@@ -508,6 +508,9 @@ class TrainingOpsTest(TensorFlowTestCase):
     thread2.join()
 
 
+  @test_util.run_v1_only(
+      "SparseApply ops return a ref, so they are not supported in eager mode."
+  )
   def testSparseApplyInvalidDimensions(self):
     with self.session(use_gpu=False):
       var = variable_v1.VariableV1(np.ones([3, 2], dtype=np.float32))
@@ -550,9 +553,12 @@ class TrainingOpsTest(TensorFlowTestCase):
 
   def testResourceSparseApplyInvalidDimensions(self):
     with self.session(use_gpu=False):
-      var = resource_variable_ops.ResourceVariable(np.ones([3, 2], dtype=np.float32))
-      accum = resource_variable_ops.ResourceVariable(np.ones([3, 2], dtype=np.float32))
-      accum_update = resource_variable_ops.ResourceVariable(np.ones([3, 2], dtype=np.float32))
+      var = resource_variable_ops.ResourceVariable(
+          np.ones([3, 2], dtype=np.float32))
+      accum = resource_variable_ops.ResourceVariable(
+          np.ones([3, 2], dtype=np.float32))
+      accum_update = resource_variable_ops.ResourceVariable(
+          np.ones([3, 2], dtype=np.float32))
       lr = np.array(2.0, dtype=np.float32)
       rho = np.array(0.9, dtype=np.float32)
       epsilon = np.array(1e-6, dtype=np.float32)
@@ -567,7 +573,8 @@ class TrainingOpsTest(TensorFlowTestCase):
       ):
         self.evaluate(
             gen_training_ops.resource_sparse_apply_adadelta(
-                var.handle, accum.handle, accum_update.handle, lr, rho, epsilon, grad, indices
+                var.handle, accum.handle, accum_update.handle,
+                lr, rho, epsilon, grad, indices
             )
         )
 
