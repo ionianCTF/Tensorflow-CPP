@@ -381,7 +381,8 @@
 // CHECK-NEXT:  %[[get_tuple_element_285:[^ ]+]] = f32[] get-tuple-element(%[[while_283]]), index=1
 // CHECK-NEXT:  %[[log_299:[^ ]+]] = f32[] log(%[[arg1_2]])
 // CHECK-NEXT:  %[[constant_300:[^ ]+]] = f32[] constant(0)
-// CHECK-NEXT:  %[[compare_437:[^ ]+]] = pred[] compare(%[[arg0_1]], %[[constant_300]]), direction=LE
+// CHECK-NEXT:  %[[compare_437_eq_zero:[^ ]+]] = pred[] compare(%[[arg0_1]], %[[constant_300]]), direction=EQ
+// CHECK-NEXT:  %[[compare_437:[^ ]+]] = pred[] compare(%[[arg0_1]], %[[constant_300]]), direction=LT
 // CHECK-NEXT:  %[[floor_438:[^ ]+]] = f32[] floor(%[[arg0_1]])
 // CHECK-NEXT:  %[[compare_439:[^ ]+]] = pred[] compare(%[[arg0_1]], %[[floor_438]]), direction=EQ
 // CHECK-NEXT:  %[[and_440:[^ ]+]] = pred[] and(%[[compare_437]], %[[compare_439]])
@@ -523,7 +524,10 @@
 // CHECK-NEXT:  %[[divide_434:[^ ]+]] = f32[] divide(%[[multiply_431]], %[[sine_433]])
 // CHECK-NEXT:  %[[subtract_435:[^ ]+]] = f32[] subtract(%[[subtract_423]], %[[divide_434]])
 // CHECK-NEXT:  %[[select_436:[^ ]+]] = f32[] select(%[[compare_308]], %[[subtract_435]], %[[subtract_423]])
-// CHECK-NEXT:  %[[select_443:[^ ]+]] = f32[] select(%[[and_440]], %[[broadcast_442]], %[[select_436]])
+// CHECK-NEXT:  %[[select_443_nan:[^ ]+]] = f32[] select(%[[and_440]], %[[broadcast_442]], %[[select_436]])
+// CHECK-NEXT:  %[[select_443_const_inf:[^ ]+]] = f32[] constant(-inf)
+// CHECK-NEXT:  %[[select_443_broad_inf:[^ ]+]] = f32[] broadcast(%[[select_443_const_inf]]), dimensions={}
+// CHECK-NEXT:  %[[select_443:[^ ]+]] = f32[] select(%[[compare_437_eq_zero]], %[[select_443_broad_inf]], %[[select_443_nan]])
 // CHECK-NEXT:  %[[subtract_444:[^ ]+]] = f32[] subtract(%[[log_299]], %[[select_443]])
 // CHECK-NEXT:  %[[multiply_445:[^ ]+]] = f32[] multiply(%[[get_tuple_element_285]], %[[subtract_444]])
 // CHECK-NEXT:  %[[get_tuple_element_298:[^ ]+]] = f32[] get-tuple-element(%[[while_283]]), index=14
@@ -535,7 +539,8 @@
 // CHECK-NEXT:  %[[constant_519:[^ ]+]] = f32[] constant(1)
 // CHECK-NEXT:  %[[add_520:[^ ]+]] = f32[] add(%[[arg0_1]], %[[constant_519]])
 // CHECK-NEXT:  %[[constant_521:[^ ]+]] = f32[] constant(0)
-// CHECK-NEXT:  %[[compare_658:[^ ]+]] = pred[] compare(%[[add_520]], %[[constant_521]]), direction=LE
+// CHECK-NEXT:  %[[compare_658_eq_zero:[^ ]+]] = pred[] compare(%[[add_520]], %[[constant_521]]), direction=EQ
+// CHECK-NEXT:  %[[compare_658:[^ ]+]] = pred[] compare(%[[add_520]], %[[constant_521]]), direction=LT
 // CHECK-NEXT:  %[[floor_659:[^ ]+]] = f32[] floor(%[[add_520]])
 // CHECK-NEXT:  %[[compare_660:[^ ]+]] = pred[] compare(%[[add_520]], %[[floor_659]]), direction=EQ
 // CHECK-NEXT:  %[[and_661:[^ ]+]] = pred[] and(%[[compare_658]], %[[compare_660]])
@@ -677,7 +682,10 @@
 // CHECK-NEXT:  %[[divide_655:[^ ]+]] = f32[] divide(%[[multiply_652]], %[[sine_654]])
 // CHECK-NEXT:  %[[subtract_656:[^ ]+]] = f32[] subtract(%[[subtract_644]], %[[divide_655]])
 // CHECK-NEXT:  %[[select_657:[^ ]+]] = f32[] select(%[[compare_529]], %[[subtract_656]], %[[subtract_644]])
-// CHECK-NEXT:  %[[select_664:[^ ]+]] = f32[] select(%[[and_661]], %[[broadcast_663]], %[[select_657]])
+// CHECK-NEXT:  %[[select_664_nan:[^ ]+]] = f32[] select(%[[and_661]], %[[broadcast_663]], %[[select_657]])
+// CHECK-NEXT:  %[[select_664_const_inf:[^ ]+]] = f32[] constant(-inf)
+// CHECK-NEXT:  %[[select_664_broad_inf:[^ ]+]] = f32[] broadcast(%[[select_664_const_inf]]), dimensions={}
+// CHECK-NEXT:  %[[select_664:[^ ]+]] = f32[] select(%[[compare_658_eq_zero]], %[[select_664_broad_inf]], %[[select_664_nan]])
 // CHECK-NEXT:  %[[subtract_665:[^ ]+]] = f32[] subtract(%[[log_518]], %[[select_664]])
 // CHECK-NEXT:  %[[multiply_666:[^ ]+]] = f32[] multiply(%[[get_tuple_element_514]], %[[subtract_665]])
 // CHECK-NEXT:  %[[get_tuple_element_517:[^ ]+]] = f32[] get-tuple-element(%[[while_510]]), index=6
