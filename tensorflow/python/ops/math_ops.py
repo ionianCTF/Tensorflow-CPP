@@ -3646,8 +3646,7 @@ def matmul(
       raise ValueError(
           "Argument `b` passed to `tf.linalg.matmul` must be at least rank 2."
           f" Received `b` with shape {b_shape} (rank {len(b_shape)})."
-          " For matrix-vector multiplication, use `tf.linalg.matvec`."
-          " Alternatively, consider using `tf.expand_dims(b, axis=-1)` to add a"
+          " To fix this, consider using `tf.expand_dims(b, axis=-1)` to add a"
           " column dimension, or `tf.reshape(b, [...])` to reshape it into a"
           " 2-D (or higher-rank) matrix before calling `tf.linalg.matmul`."
       )
