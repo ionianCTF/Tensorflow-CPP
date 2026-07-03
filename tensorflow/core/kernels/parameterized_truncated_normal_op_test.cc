@@ -17,7 +17,12 @@ limitations under the License.
 #include <memory>
 #include <vector>
 
+#include <gtest/gtest.h>
+#include "absl/status/status.h"
+#include "absl/status/status_matchers.h"
 #include "tensorflow/core/common_runtime/kernel_benchmark_testlib.h"
+#include "tensorflow/core/framework/fake_input.h"
+#include "tensorflow/core/framework/node_def_builder.h"
 #include "tensorflow/core/graph/node_builder.h"
 #include "tensorflow/core/kernels/ops_testutil.h"
 #include "tensorflow/core/platform/test_benchmark.h"
@@ -143,5 +148,38 @@ BM_PTruncatedNormalDev_OneTail(cpu, 10000, 100);
 BM_PTruncatedNormalDev(gpu, 1000, 1000);
 BM_PTruncatedNormalDev_2SD(gpu, 10000, 100);
 BM_PTruncatedNormalDev_OneTail(gpu, 10000, 100);
+
+class ParameterizedTruncatedNormalOpTest : public OpsTestBase {
+ protected:
+  void MakeOp() {
+    ASSERT_OK(NodeDefBuilder("myop", "ParameterizedTruncatedNormal")
+                  .Input(FakeInput(DT_INT32))
+                  .Input(FakeInput(DT_FLOAT))
+                  .Input(FakeInput(DT_FLOAT))
+                  .Input(FakeInput(DT_FLOAT))
+                  .Input(FakeInput(DT_FLOAT))
+                  .Attr("dtype", DT_FLOAT)
+                  .Finalize(node_def()));
+    ASSERT_OK(InitOp());
+  }
+};
+
+TEST_F(ParameterizedTruncatedNormalOpTest, IntegerOverflow) {
+  MakeOp();
+  // Shape: [2, 1073741824] -> total elements 2147483648, which overflows
+  // int32_t.
+  AddInputFromArray<int32_t>(TensorShape({2}), {2, 1073741824});
+  AddInputFromArray<float>(TensorShape({2}), {0.0f, 0.0f});
+  AddInputFromArray<float>(TensorShape({2}), {1.0f, 1.0f});
+  AddInputFromArray<float>(TensorShape({2}), {2.0f, 2.0f});
+  AddInputFromArray<float>(TensorShape({2}), {3.0f, 3.0f});
+
+  absl::Status status = RunOpKernel();
+  EXPECT_FALSE(status.ok());
+  EXPECT_EQ(status.code(), absl::StatusCode::kInvalidArgument);
+  EXPECT_EQ(status.message(),
+            "ParameterizedTruncatedNormal does not support output shapes "
+            "with more than 2**31 - 1 elements.");
+}
 
 }  // namespace tensorflow

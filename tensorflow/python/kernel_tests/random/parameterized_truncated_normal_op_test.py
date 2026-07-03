@@ -23,6 +23,8 @@ import numpy as np
 from tensorflow.core.protobuf import config_pb2
 from tensorflow.python.client import session
 from tensorflow.python.eager import backprop
+from tensorflow.python.framework import dtypes
+from tensorflow.python.framework import errors
 from tensorflow.python.framework import ops
 from tensorflow.python.framework import random_seed
 from tensorflow.python.framework import test_util
@@ -406,6 +408,67 @@ class ParameterizedTruncatedNormalTest(test.TestCase):
         minval=-epsilon,
         maxval=stddev_inside_bounds_before_using_randn + epsilon,
         use_stateless=True)
+
+  def testIntegerOverflow(self):
+    # Test that integer overflow of 32-bit is handled/prevented.
+    # Note: shape has total elements exceeding max int32, which overflows
+    # to negative in int32 scaling logic.
+    shape = [2, 1073741824]
+    means = 0.0
+    stddevs = 1.0
+    minvals = [2.0]
+    maxvals = 3.0
+
+    with self.session():
+      with self.assertRaisesRegex(
+          (ValueError, errors.InvalidArgumentError),
+          "does not support output shapes with more than 2\\*\\*31 - 1"
+          " elements",
+      ):
+        samples = random_ops.parameterized_truncated_normal(
+            shape=shape,
+            means=means,
+            stddevs=stddevs,
+            minvals=minvals,
+            maxvals=maxvals,
+            dtype=dtypes.half,
+        )
+        self.evaluate(samples)
+
+      # Size equal to INT32_MAX should pass the limit check but fail validation.
+      with self.assertRaisesRegex(
+          (ValueError, errors.InvalidArgumentError), "Invalid parameters"
+      ):
+        samples_max = random_ops.parameterized_truncated_normal(
+            shape=[2147483647],
+            means=0.0,
+            stddevs=1.0,
+            minvals=[3.0],
+            maxvals=2.0,
+            dtype=dtypes.half,
+        )
+        self.evaluate(samples_max)
+
+  @test_util.disable_xla("Stateful RNG determinism varies")
+  def testDeterministicValues(self):
+    random_seed.set_random_seed(1234)
+    with self.session() as sess:
+      samples = random_ops.parameterized_truncated_normal(
+          shape=[2, 50],
+          means=0.0,
+          stddevs=1.0,
+          minvals=-1.0,
+          maxvals=1.0,
+          seed=5678
+      )
+      _ = sess.run(samples)
+      val2 = sess.run(samples)
+      self.assertAllClose(
+          val2[0][:5],
+          [0.3233, -0.0250, 0.4741, -0.8287, 0.8338],
+          rtol=1e-2,
+          atol=1e-2,
+      )
 
 
 # Benchmarking code
