@@ -26,6 +26,8 @@ In `tensorflow/c/experimental/filesystem/filesystem_interface.h`, removed `TF_Tr
     * Adds support for FLOAT8_E4M3FN and FLOAT8_E5M2 data types.
 
 ### Bug Fixes and Other Changes
+* `KubernetesClusterResolver`
+    * Improves pod discovery logic by supporting namespace scoping and using pod IPs.
 
 * `BatchFunction Operator`
     * Adds the `num_warmup_batch_threads` op attribute to support a separate thread pool for processing warmup requests.
