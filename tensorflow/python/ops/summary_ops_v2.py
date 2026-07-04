@@ -78,12 +78,12 @@ class _SummaryContextManager:
   def __init__(self, writer, step=None):
     self._writer = writer
     if step is not None:
-      step = ops.convert_to_tensor(step, dtypes.int64)
-      n = step.shape.num_elements()
+      step_tensor = ops.convert_to_tensor(step, dtypes.int64)
+      n = step_tensor.shape.num_elements()
       if n is not None and n != 1:
         raise ValueError(
             "Argument `step` must be a scalar. "
-            f"Received step with shape {step.shape}."
+            f"Received step with shape {step_tensor.shape}."
         )
     self._step = step
     self._old_writer = None
@@ -254,12 +254,12 @@ def set_step(step):
     ValueError: If `step` is not a scalar.
   """
   if step is not None:
-    step = ops.convert_to_tensor(step, dtypes.int64)
-    n = step.shape.num_elements()
+    step_tensor = ops.convert_to_tensor(step, dtypes.int64)
+    n = step_tensor.shape.num_elements()
     if n is not None and n != 1:
       raise ValueError(
           "Argument `step` must be a scalar. "
-          f"Received step with shape {step.shape}."
+          f"Received step with shape {step_tensor.shape}."
       )
   _summary_state.step = step
 
