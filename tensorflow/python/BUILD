@@ -752,6 +752,7 @@ pywrap_tensorflow_macro(
         "@nccl_archive//:__subpackages__",
         "@nvtx_archive//:__subpackages__",
         "@onednn//:__subpackages__",
+        "@onednn_async//:__subpackages__",
         "@org_sqlite//:__subpackages__",
         "@platforms//:__subpackages__",
         "@png//:__subpackages__",
