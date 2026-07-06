@@ -22,12 +22,13 @@ limitations under the License.
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include "absl/strings/string_view.h"
 #include "xla/backends/cpu/target_machine_options.h"
 #include "xla/pjrt/host_memory_spaces.h"
-#include "xla/pjrt/pjrt_common.h"
 #include "xla/pjrt/pjrt_compiler.h"
 #include "xla/pjrt/pjrt_device_dimensions.h"
 #include "xla/pjrt/plugin/xla_cpu/cpu_topology.h"
+#include "xla/runtime/device_id.h"
 #include "xla/tsl/platform/statusor.h"
 
 namespace xla {
@@ -41,7 +42,7 @@ TEST(CpuTopologyDescriptionTest, ToProto) {
       /*triple=*/"triple", /*cpu=*/"cpu", /*features=*/"+avx2");
   CpuTopologyDescription topology(
       xla::CpuId(), "cpu", "1.0",
-      CpuTopology(cpu_devices, target_machine_options));
+      std::make_shared<CpuTopology>(cpu_devices, target_machine_options));
 
   TF_ASSERT_OK_AND_ASSIGN(PjRtTopologyDescriptionProto proto,
                           topology.ToProto());
@@ -124,7 +125,7 @@ TEST(CpuTopologyDescriptionTest,
       /*triple=*/"triple", /*cpu=*/"cpu", /*features=*/"+avx2");
   CpuTopologyDescription topology(
       xla::CpuId(), "cpu", "1.0",
-      CpuTopology(cpu_devices, target_machine_options));
+      std::make_shared<CpuTopology>(cpu_devices, target_machine_options));
   TF_ASSERT_OK_AND_ASSIGN(
       auto device_core,
       topology.ChipCoordAndCoreIndexForLogicalDeviceOfDefaultType(
@@ -140,18 +141,17 @@ TEST(CpuTopologyDescriptionTest, KindIdToKind) {
       /*triple=*/"triple", /*cpu=*/"cpu", /*features=*/"");
   CpuTopologyDescription topology(
       xla::CpuId(), "cpu", "1.0",
-      CpuTopology(cpu_devices, target_machine_options));
+      std::make_shared<CpuTopology>(cpu_devices, target_machine_options));
 
-  TF_ASSERT_OK_AND_ASSIGN(
-      absl::string_view pinned_host_kind,
-      topology.KindIdToKind(PinnedHostMemorySpace::kKindId));
+  ASSERT_OK_AND_ASSIGN(absl::string_view pinned_host_kind,
+                       CpuKindIdToKind(PinnedHostMemorySpace::kKindId));
   EXPECT_EQ(pinned_host_kind, "pinned_host");
 
-  TF_ASSERT_OK_AND_ASSIGN(absl::string_view device_kind,
-                          topology.KindIdToKind(CpuDeviceMemorySpace::kKindId));
+  ASSERT_OK_AND_ASSIGN(absl::string_view device_kind,
+                       CpuKindIdToKind(CpuDeviceMemorySpace::kKindId));
   EXPECT_EQ(device_kind, "device");
 
-  EXPECT_FALSE(topology.KindIdToKind(-1).ok());
+  EXPECT_FALSE(CpuKindIdToKind(-1).ok());
 }
 
 TEST(CpuTopologyDescriptionTest, MemorySpaceKindIds) {
@@ -160,7 +160,7 @@ TEST(CpuTopologyDescriptionTest, MemorySpaceKindIds) {
       /*triple=*/"triple", /*cpu=*/"cpu", /*features=*/"");
   CpuTopologyDescription topology(
       xla::CpuId(), "cpu", "1.0",
-      CpuTopology(cpu_devices, target_machine_options));
+      std::make_shared<CpuTopology>(cpu_devices, target_machine_options));
 
   EXPECT_THAT(
       topology.GetMemorySpaceKindIds(),

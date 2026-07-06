@@ -100,7 +100,7 @@ class SamplePhaseCompilerTest : public ::testing::Test {
 
     topology_description_ = std::make_unique<xla::CpuTopologyDescription>(
         xla::CpuId(), xla::CpuName(), "<unknown>",
-        xla::CpuTopology(
+        std::make_shared<xla::CpuTopology>(
             std::vector<xla::CpuTopology::CpuDevice>(),
             xla::cpu::TargetMachineOptions(xla::GetDebugOptionsFromFlags())));
   }

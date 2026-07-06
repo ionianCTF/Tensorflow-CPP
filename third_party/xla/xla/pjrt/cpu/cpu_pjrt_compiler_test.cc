@@ -42,6 +42,7 @@ limitations under the License.
 #include "xla/pjrt/proto/compile_options.pb.h"
 #include "xla/service/cpu/executable.pb.h"
 #include "xla/tsl/platform/env.h"
+#include "xla/tsl/platform/statusor.h"
 #include "tsl/platform/path.h"
 
 namespace xla::cpu {
@@ -74,8 +75,9 @@ std::unique_ptr<CpuTopologyDescription> GetDefaultCpuTopologyDescription() {
 
   return std::make_unique<CpuTopologyDescription>(
       xla::CpuPlatformId(), xla::CpuPlatformName(), xla::CpuPlatformVersion(),
-      CpuTopology(cpu_topology_devices,
-                  xla::cpu::TargetMachineOptions(GetDebugOptionsFromFlags())));
+      std::make_shared<CpuTopology>(
+          cpu_topology_devices,
+          xla::cpu::TargetMachineOptions(GetDebugOptionsFromFlags())));
 }
 TEST_F(CpuPjrtCompilerTest, CompileXlaComputationSuccess) {
   xla::CompileOptions options;
@@ -126,9 +128,10 @@ TEST_F(CpuPjrtCompilerTest, CompileXlaComputationWithAvx512FeatureOn) {
   // Set custom topology.
   auto topology_description = std::make_unique<CpuTopologyDescription>(
       xla::CpuPlatformId(), xla::CpuPlatformName(), xla::CpuPlatformVersion(),
-      CpuTopology(cpu_topology_devices,
-                  xla::cpu::TargetMachineOptions(/*triple=*/"", /*cpu=*/"",
-                                                 /*features=*/"+avx512")));
+      std::make_shared<CpuTopology>(
+          cpu_topology_devices,
+          xla::cpu::TargetMachineOptions(/*triple=*/"", /*cpu=*/"",
+                                         /*features=*/"+avx512")));
 
   xla::cpu::CpuPjRtCompiler compiler;
   TF_ASSERT_OK_AND_ASSIGN(
