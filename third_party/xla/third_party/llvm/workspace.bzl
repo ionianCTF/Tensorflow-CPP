@@ -5,7 +5,7 @@ load("//third_party:repo.bzl", "tf_http_archive")
 def repo(name):
     """Imports LLVM."""
     LLVM_COMMIT = "c7e2809a631a2fbe73a13e5f2d2e48bc3f3dcf18"
-    LLVM_SHA256 = "978c698af342692419133eea3b23bc6137e6f341101abf41d8164ca148258bb2"
+    LLVM_SHA256 = "1df1dc7b47d075626a5e4716280cd3357d0a055a54208ff56baaaa969704c0e4"
 
     tf_http_archive(
         name = name,
