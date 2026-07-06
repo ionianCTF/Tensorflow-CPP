@@ -19,7 +19,6 @@ limitations under the License.
 #include <cstdint>
 #include <memory>
 #include <string>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -27,15 +26,13 @@ limitations under the License.
 #include "absl/status/statusor.h"
 #include "absl/strings/string_view.h"
 #include "absl/types/span.h"
-#include "xla/backends/cpu/target_machine_options.h"
 #include "xla/layout.h"
-#include "xla/pjrt/pjrt_client.h"
 #include "xla/pjrt/pjrt_common.h"
 #include "xla/pjrt/pjrt_compiler.h"
 #include "xla/pjrt/pjrt_device_description.h"
 #include "xla/pjrt/pjrt_device_dimensions.h"
 #include "xla/pjrt/plugin/xla_cpu/cpu_topology.h"
-#include "xla/pjrt/utils.h"
+#include "xla/runtime/device_id.h"
 #include "xla/shape.h"
 
 namespace xla {
@@ -47,9 +44,7 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
   CpuTopologyDescription(PjRtPlatformId platform_id,
                          absl::string_view platform_name,
                          absl::string_view platform_version,
-                         const CpuTopology& cpu_topology);
-
-  explicit CpuTopologyDescription(const CpuTopology& cpu_topology);
+                         std::shared_ptr<const CpuTopology> cpu_topology);
 
   CpuTopologyDescription(const CpuTopologyDescription&) = default;
   CpuTopologyDescription& operator=(const CpuTopologyDescription&) = default;
@@ -60,7 +55,8 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
     return this->platform_id() == other.platform_id() &&
            this->platform_name() == other.platform_name() &&
            this->platform_version() == other.platform_version() &&
-           this->cpu_topology() == other.cpu_topology();
+           (this->cpu_topology_ptr() == other.cpu_topology_ptr() ||
+            this->cpu_topology() == other.cpu_topology());
   }
 
   PjRtPlatformId platform_id() const override { return platform_id_; }
@@ -74,8 +70,11 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
   std::vector<std::unique_ptr<const PjRtDeviceDescription>> DeviceDescriptions()
       const override;
 
-  const CpuTopology& cpu_topology() const { return cpu_topology_; }
-  const CpuTopology* cpu_topology_ptr() const { return &cpu_topology_; }
+  const CpuTopology& cpu_topology() const { return *cpu_topology_; }
+  const CpuTopology* cpu_topology_ptr() const { return cpu_topology_.get(); }
+  std::shared_ptr<const CpuTopology> shared_cpu_topology() const {
+    return cpu_topology_;
+  }
 
   // No subslice is supported.
   bool is_subslice_topology() const override { return false; }
@@ -85,7 +84,7 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
   absl::StatusOr<int> ProcessCount() const override { return 1; }
 
   absl::StatusOr<int> ChipsPerProcess() const override {
-    return cpu_topology_.number_of_devices();
+    return cpu_topology_->number_of_devices();
   }
 
   absl::StatusOr<int> LogicalDeviceCountOfDefaultTypePerChip() const override {
@@ -108,9 +107,7 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
     return attributes_;
   }
 
-  absl::StatusOr<int> GetMemorySpaceKindForShape(const Shape& shape) const;
 
-  absl::StatusOr<absl::string_view> KindIdToKind(int kind) const;
 
   absl::Span<const int> GetMemorySpaceKindIds() const override;
 
@@ -131,7 +128,7 @@ class CpuTopologyDescription : public PjRtTopologyDescription {
   const PjRtPlatformId platform_id_;
   const std::string platform_name_;
   const std::string platform_version_;
-  const CpuTopology cpu_topology_;
+  std::shared_ptr<const CpuTopology> cpu_topology_;
   absl::flat_hash_map<std::string, xla::PjRtDeviceAttribute> attributes_;
 };
 
@@ -141,6 +138,9 @@ absl::StatusOr<xla::Shape> MakeDefaultCpuBufferShape(xla::Shape shape,
 PjRtPlatformId CpuPlatformId();
 absl::string_view CpuPlatformName();
 absl::string_view CpuPlatformVersion();
+
+absl::StatusOr<int> GetCpuMemorySpaceKindForShape(const Shape& shape);
+absl::StatusOr<absl::string_view> CpuKindIdToKind(int kind);
 
 }  // namespace xla
 

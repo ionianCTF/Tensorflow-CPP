@@ -21,6 +21,7 @@ limitations under the License.
 #include <utility>
 #include <vector>
 
+#include "absl/log/check.h"
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
 #include "absl/strings/str_cat.h"
@@ -54,11 +55,14 @@ namespace xla {
 
 CpuTopologyDescription::CpuTopologyDescription(
     PjRtPlatformId platform_id, absl::string_view platform_name,
-    absl::string_view platform_version, const CpuTopology& cpu_topology)
+    absl::string_view platform_version,
+    std::shared_ptr<const CpuTopology> cpu_topology)
     : platform_id_(platform_id),
       platform_name_(platform_name),
       platform_version_(platform_version),
-      cpu_topology_(cpu_topology) {}
+      cpu_topology_(std::move(cpu_topology)) {
+  CHECK(cpu_topology_ != nullptr);
+}
 
 absl::StatusOr<Layout> CpuTopologyDescription::GetDefaultLayout(
     PrimitiveType element_type, absl::Span<const int64_t> dims) const {
@@ -70,8 +74,7 @@ absl::StatusOr<Layout> CpuTopologyDescription::GetDefaultLayout(
   return LayoutUtil::GetWithDefaultLayout(shape).layout();
 }
 
-absl::StatusOr<int> CpuTopologyDescription::GetMemorySpaceKindForShape(
-    const Shape& shape) const {
+absl::StatusOr<int> GetCpuMemorySpaceKindForShape(const Shape& shape) {
   if (shape.has_layout()) {
     if (shape.layout().memory_space() == Layout::kHostMemorySpace) {
       return PinnedHostMemorySpace::kKindId;
@@ -83,8 +86,7 @@ absl::StatusOr<int> CpuTopologyDescription::GetMemorySpaceKindForShape(
   return CpuDeviceMemorySpace::kKindId;
 }
 
-absl::StatusOr<absl::string_view> CpuTopologyDescription::KindIdToKind(
-    int kind) const {
+absl::StatusOr<absl::string_view> CpuKindIdToKind(int kind) {
   if (kind == PinnedHostMemorySpace::kKindId) {
     return PinnedHostMemorySpace::kKind;
   }
@@ -114,7 +116,7 @@ CpuTopologyDescription::MakeCanonicalShapeForMemorySpace(
 
 absl::StatusOr<uint64_t> CpuTopologyDescription::Fingerprint() const {
   std::string result;
-  if (!tsl::SerializeToStringDeterministic(cpu_topology_.ToProto(), &result)) {
+  if (!tsl::SerializeToStringDeterministic(cpu_topology_->ToProto(), &result)) {
     return absl::InternalError("Failed to serialize cpu_topology");
   }
   return tsl::Fingerprint64(result);
@@ -129,8 +131,8 @@ CpuTopologyDescription::ChipCoordAndCoreIndexForLogicalDeviceOfDefaultType(
 std::vector<std::unique_ptr<const PjRtDeviceDescription>>
 CpuTopologyDescription::DeviceDescriptions() const {
   std::vector<std::unique_ptr<const PjRtDeviceDescription>> devices;
-  devices.reserve(cpu_topology_.number_of_devices());
-  for (const CpuTopology::CpuDevice& device : cpu_topology_.devices()) {
+  devices.reserve(cpu_topology_->number_of_devices());
+  for (const CpuTopology::CpuDevice& device : cpu_topology_->devices()) {
     devices.push_back(std::make_unique<CpuDeviceDescription>(
         device.process_id, device.local_device_id));
   }
@@ -145,7 +147,7 @@ CpuTopologyDescription::ToProto() const {
   proto.set_platform_version(platform_version());
   proto.set_is_subslice_topology(is_subslice_topology());
 
-  CpuTopologyProto cpu_topology_proto = cpu_topology_.ToProto();
+  CpuTopologyProto cpu_topology_proto = cpu_topology_->ToProto();
   proto.mutable_platform_specific_topology()->PackFrom(cpu_topology_proto);
   return proto;
 }
@@ -167,10 +169,9 @@ CpuTopologyDescription::FromProto(
   proto.platform_specific_topology().UnpackTo(&cpu_topology_proto);
   ASSIGN_OR_RETURN(auto cpu_topology,
                    CpuTopology::FromProto(cpu_topology_proto));
-  std::vector<xla::CpuTopology::CpuDevice> cpu_devices;
   return std::make_unique<CpuTopologyDescription>(
       proto.platform_id(), proto.platform_name(), proto.platform_version(),
-      *cpu_topology);
+      std::shared_ptr<const CpuTopology>(std::move(cpu_topology)));
 }
 
 absl::StatusOr<xla::Shape> MakeDefaultCpuBufferShape(

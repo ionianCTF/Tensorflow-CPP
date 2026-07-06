@@ -126,8 +126,6 @@ limitations under the License.
 #include "xla/tsl/concurrency/ref_count.h"
 #include "xla/tsl/lib/strings/proto_serialization.h"
 #include "xla/tsl/platform/env.h"
-#include "xla/tsl/platform/errors.h"
-#include "xla/tsl/platform/statusor.h"
 #include "xla/tsl/platform/threadpool.h"
 #include "xla/util.h"
 #include "xla/xla.pb.h"
@@ -237,8 +235,9 @@ absl::StatusOr<std::unique_ptr<PjRtClient>> GetPjRtCpuClient(
 
     topology = std::make_unique<CpuTopologyDescription>(
         xla::CpuPlatformId(), xla::CpuPlatformName(), xla::CpuPlatformVersion(),
-        CpuTopology(cpu_topology_devices,
-                    cpu::TargetMachineOptions(GetDebugOptionsFromFlags())));
+        std::make_shared<CpuTopology>(
+            cpu_topology_devices,
+            cpu::TargetMachineOptions(GetDebugOptionsFromFlags())));
   } else {
     topology = std::make_unique<CpuTopologyDescription>(*options.topology);
     if (topology->cpu_topology().number_of_devices() != cpu_device_count) {
@@ -488,8 +487,8 @@ PjRtCpuExecutable::GetParameterMemoryKinds() const {
   std::vector<absl::string_view>& memory_kinds = out.emplace_back();
   memory_kinds.reserve(parameter_device_shapes_.size());
   for (const xla::Shape& s : parameter_device_shapes_) {
-    ASSIGN_OR_RETURN(int kind_id, topology_->GetMemorySpaceKindForShape(s));
-    ASSIGN_OR_RETURN(absl::string_view kind, topology_->KindIdToKind(kind_id));
+    ASSIGN_OR_RETURN(int kind_id, GetCpuMemorySpaceKindForShape(s));
+    ASSIGN_OR_RETURN(absl::string_view kind, CpuKindIdToKind(kind_id));
     memory_kinds.push_back(kind);
   }
   return out;
@@ -501,7 +500,7 @@ PjRtCpuExecutable::GetOutputMemoryKinds() const {
   std::vector<absl::string_view>& leaf_kinds = out.emplace_back();
   leaf_kinds.reserve(output_memory_space_kind_ids_.size());
   for (int kind_id : output_memory_space_kind_ids_) {
-    ASSIGN_OR_RETURN(absl::string_view kind, topology_->KindIdToKind(kind_id));
+    ASSIGN_OR_RETURN(absl::string_view kind, CpuKindIdToKind(kind_id));
     leaf_kinds.push_back(kind);
   }
   return out;
@@ -578,7 +577,7 @@ PjRtCpuClient::LoadSerializedExecutable(absl::string_view serialized,
       num_replicas, num_partitions,
       compile_options.parameter_is_tupled_arguments, std::move(input_options),
       std::move(executable), std::move(result_buffer_indices), nullptr,
-      *topology_);
+      topology_->shared_cpu_topology());
   RETURN_IF_ERROR(cpu_executable->SetUpDonation(
       compile_options.parameter_is_tupled_arguments));
   return LoadInternal(std::move(cpu_executable), std::move(device_assignment));
@@ -1019,7 +1018,7 @@ PjRtCpuClient::CompileInternal(
       num_replicas, num_partitions, options.parameter_is_tupled_arguments,
       std::move(input_options), std::move(cpu_executable),
       std::move(result_buffer_indices), std::move(unoptimized_hlo_module),
-      *topology_);
+      topology_->shared_cpu_topology());
   RETURN_IF_ERROR(
       executable->SetUpDonation(options.parameter_is_tupled_arguments));
 
@@ -1220,7 +1219,7 @@ absl::StatusOr<int64_t> PjRtCpuClient::GetOnDeviceBytesCount(
 
 absl::StatusOr<int> PjRtCpuClient::GetMemorySpaceKindForShape(
     const Shape& shape) const {
-  return topology_->GetMemorySpaceKindForShape(shape);
+  return GetCpuMemorySpaceKindForShape(shape);
 }
 
 absl::StatusOr<xla::Shape> PjRtCpuClient::MakeDefaultShapeForMemorySpace(
@@ -1252,7 +1251,7 @@ PjRtCpuExecutable::PjRtCpuExecutable(
     CompileOptions compile_options, std::unique_ptr<Executable> cpu_executable,
     absl::InlinedVector<BufferAllocation::Index, 4> result_buffer_indices,
     std::unique_ptr<HloModule> unoptimized_hlo_module,
-    const CpuTopologyDescription& topology)
+    std::shared_ptr<const CpuTopology> topology)
     : num_replicas_(num_replicas),
       num_partitions_(num_partitions),
       parameter_is_tupled_arguments_(parameter_is_tupled_arguments),
@@ -1263,7 +1262,7 @@ PjRtCpuExecutable::PjRtCpuExecutable(
           cpu_executable_->module().entry_computation_layout())),
       result_buffer_indices_(std::move(result_buffer_indices)),
       unoptimized_hlo_module_(std::move(unoptimized_hlo_module)),
-      topology_(&topology) {
+      topology_(std::move(topology)) {
   auto hlo_cost_analysis =
       std::make_unique<HloCostAnalysis>(cpu::CpuExecutable::ShapeSizeBytes);
   CHECK_OK(cpu_executable_->module().entry_computation()->Accept(
@@ -1282,7 +1281,7 @@ PjRtCpuExecutable::PjRtCpuExecutable(
           ? absl::Span<const xla::Shape>(result_shape.tuple_shapes())
           : absl::Span<const xla::Shape>(&result_shape, 1);
   for (const xla::Shape& s : shapes) {
-    auto kind_id_or = topology_->GetMemorySpaceKindForShape(s);
+    auto kind_id_or = GetCpuMemorySpaceKindForShape(s);
     if (kind_id_or.ok()) {
       output_memory_space_kind_ids_.push_back(*kind_id_or);
     } else {
