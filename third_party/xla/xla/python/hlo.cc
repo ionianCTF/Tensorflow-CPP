@@ -762,6 +762,13 @@ NB_MODULE(_hlo, m) {
       }
       return std::make_shared<InstructionWrapper>(root, module_);
     }
+    std::string get_backend_config() const {
+      return inst_->raw_backend_config_string();
+    }
+    void set_backend_config(std::string config_str) {
+      const_cast<HloInstruction*>(inst_)->set_raw_backend_config_string(
+          std::move(config_str));
+    }
     Py_hash_t hash() const { return AbslHashToPythonHash(absl::HashOf(inst_)); }
     bool operator==(const InstructionWrapper& other) const {
       return inst_ == other.inst_;
@@ -779,6 +786,9 @@ NB_MODULE(_hlo, m) {
       .def("users", &InstructionWrapper::users)
       .def("operands", &InstructionWrapper::operands)
       .def("async_wrapped_root", &InstructionWrapper::async_wrapped_root)
+      .def("get_backend_config", &InstructionWrapper::get_backend_config)
+      .def("set_backend_config", &InstructionWrapper::set_backend_config,
+           nb::arg("value"))
       .def("__hash__", &InstructionWrapper::hash)
       .def("__eq__", &InstructionWrapper::operator==);
 
