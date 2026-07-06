@@ -584,6 +584,22 @@ class RaggedTensorToTensorOp : public RaggedTensorToTensorBaseOp<INDEX_TYPE> {
         const VALUE_TYPE* src = values_base + src_start * value_element_size;
         VALUE_TYPE* dst = output_base + dst_start * value_element_size;
         INDEX_TYPE nvals = (dst_end - dst_start) * value_element_size;
+        // Source-side bounds check: this contiguous region reads `values` rows
+        // [src_start, src_start + (dst_end - dst_start)). The destination-side
+        // guards above bound the writes into `output`, but nothing bounds this
+        // read against the number of rows in `values`, so a row partition that
+        // implies more value rows than `values` contains causes an
+        // out-of-bounds read of `values` (heap over-read). Compare row counts
+        // in int64 to avoid the integer overflow a `* value_element_size` form
+        // could hit. (src_start >= 0 and dst_end >= dst_start always hold here.)
+        OP_REQUIRES(
+            context,
+            static_cast<int64_t>(src_start) + (dst_end - dst_start) <=
+                values_tensor.dim_size(0),
+            absl::InvalidArgumentError(
+                "RaggedTensorToTensor: the row partition requires reading more "
+                "rows from `values` than it contains; refusing out-of-bounds "
+                "read."));
         copy_array<VALUE_TYPE, INDEX_TYPE>(dst, src, nvals);
       }
 
